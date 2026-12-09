@@ -46,7 +46,6 @@
             --grad-2: #121212;
             --grad-3: #1a3a2a;
 
-            /* Небо */
             --sky-day-1: #3d6b52;
             --sky-day-2: #1f3428;
             --sky-night-1: #04101e;
@@ -135,7 +134,6 @@
             100% { background-position: 0% 50%; }
         }
 
-        /* ===== Фон дня/ночи ===== */
         #daynight-bg {
             position: fixed;
             inset: 0;
@@ -146,21 +144,14 @@
         }
         body.daynight-on #daynight-bg { display: block; }
 
-        /* ===== Звёзды ===== */
-        #stars-canvas {
+        #stars-canvas, #rain-canvas, #snow-canvas {
             position: fixed; inset: 0;
             pointer-events: none; z-index: 0; display: none;
         }
         body.stars-on #stars-canvas { display: block; }
-
-        /* ===== Дождь ===== */
-        #rain-canvas {
-            position: fixed; inset: 0;
-            pointer-events: none; z-index: 0; display: none;
-        }
         body.rain-on #rain-canvas { display: block; }
+        body.snow-on #snow-canvas { display: block; }
 
-        /* ===== Солнце и луна ===== */
         #daynight-body {
             position: fixed; inset: 0;
             pointer-events: none; z-index: 1;
@@ -186,7 +177,6 @@
                         0 0 60px 24px rgba(140, 160, 220, 0.20);
         }
 
-        /* ===== Эффекты клика ===== */
         .click-ripple {
             position: fixed; border-radius: 50%;
             pointer-events: none;
@@ -274,6 +264,27 @@
         .back-to-current:hover { background-color: var(--accent-yellow); color: #121212; }
         .back-to-current.visible { display: inline-block; }
 
+        .exam-hint {
+            font-size: 10px; color: var(--accent-yellow);
+            background: rgba(245, 197, 24, 0.1);
+            border: 1px solid var(--accent-yellow);
+            padding: 3px 8px; border-radius: 8px;
+            display: none; cursor: pointer; font-weight: 600;
+            transition: all 0.2s ease;
+        }
+        .exam-hint:hover { background: var(--accent-yellow); color: #121212; }
+        .exam-hint.visible { display: inline-block; }
+
+        .semester-countdown {
+            font-size: 11px; color: var(--text-muted);
+            background: var(--bg-card);
+            border: 1px solid var(--border-color);
+            padding: 4px 10px; border-radius: 10px;
+            display: inline-block; font-weight: 600;
+            width: fit-content;
+        }
+        .semester-countdown b { color: var(--accent-yellow); }
+
         .header-right { display: flex; flex-direction: column; align-items: flex-end; gap: 4px; }
         .group-id { font-size: 16px; font-weight: 700; }
         .group-info { font-size: 12px; color: var(--text-muted); }
@@ -315,8 +326,18 @@
             padding: 10px; border-radius: 16px;
             font-size: 13px; font-weight: 600;
             cursor: pointer; transition: all 0.3s ease;
+            font-family: var(--font-family);
         }
         .toggle-btn.active { background-color: var(--accent-green); color: var(--text-main); }
+
+        #mode-toggle { margin-bottom: -4px; }
+        #mode-toggle .toggle-btn.active {
+            background: linear-gradient(135deg, var(--accent-green), var(--grad-3));
+        }
+
+        #classes-view, #exams-view {
+            display: flex; flex-direction: column; gap: 16px;
+        }
 
         .days-scroll {
             display: flex; gap: 8px; overflow-x: auto;
@@ -333,7 +354,7 @@
             border-radius: 20px;
             font-size: 13px; font-weight: 600;
             cursor: pointer; transition: all 0.3s ease;
-            flex-shrink: 0;
+            flex-shrink: 0; font-family: var(--font-family);
         }
         .day-btn.active {
             background-color: var(--accent-green);
@@ -419,7 +440,7 @@
         .subject-name { font-size: 14px; font-weight: 700; line-height: 1.2; }
         .subject-details {
             font-size: 12px; color: var(--text-muted);
-            display: flex; align-items: center; gap: 4px;
+            display: flex; align-items: center; gap: 4px; flex-wrap: wrap;
         }
         .subject-emoji { margin-right: 4px; }
 
@@ -828,12 +849,11 @@
 </head>
 <body class="theme-dark">
 
-<!-- Фон цикла дня/ночи -->
 <div id="daynight-bg"></div>
 
-<!-- Фоновые слои -->
 <canvas id="stars-canvas"></canvas>
 <canvas id="rain-canvas"></canvas>
+<canvas id="snow-canvas"></canvas>
 <div id="daynight-body">
     <div id="sun"></div>
     <div id="moon"></div>
@@ -844,11 +864,14 @@
         <div class="header-left">
             <div class="week-counter" id="week-counter">— неделя</div>
             <button class="back-to-current" id="back-to-current" onclick="goToCurrentWeek()">↩ К текущей</button>
+            <div class="exam-hint" id="exam-hint" onclick="setMode('exams')">🎓 Скоро экзамены</div>
+            <div class="semester-countdown" id="semester-countdown">⏳ До конца семестра: —</div>
         </div>
         <div class="header-right">
             <div class="group-id">10705124</div>
             <div class="group-info">ФИТР · 3 курс</div>
             <div class="header-buttons">
+                <button class="icon-btn" onclick="setMode('exams')" title="Экзамены">🎓</button>
                 <button class="icon-btn" onclick="openCalendar()" title="Календарь">📅</button>
                 <button class="icon-btn" id="btn-news" onclick="openNews()" title="Что нового">📰</button>
                 <button class="icon-btn" onclick="openSearch()" title="Поиск">🔍</button>
@@ -858,17 +881,31 @@
         </div>
     </div>
 
-    <div class="toggle-group">
-        <button class="toggle-btn" id="btn-week1" onclick="setWeek(1)">1 неделя</button>
-        <button class="toggle-btn active" id="btn-week2" onclick="setWeek(2)">2 неделя</button>
+    <div class="toggle-group" id="mode-toggle">
+        <button class="toggle-btn active" id="btn-mode-classes" onclick="setMode('classes')">📚 Пары</button>
+        <button class="toggle-btn" id="btn-mode-exams" onclick="setMode('exams')">🎓 Экзамены</button>
     </div>
 
-    <div class="days-scroll" id="days-container"></div>
+    <div id="classes-view">
+        <div class="toggle-group">
+            <button class="toggle-btn" id="btn-week1" onclick="setWeek(1)">1 неделя</button>
+            <button class="toggle-btn active" id="btn-week2" onclick="setWeek(2)">2 неделя</button>
+        </div>
 
-    <div class="swipe-container" id="swipe-container">
-        <div class="schedule-card" id="schedule-content"></div>
+        <div class="days-scroll" id="days-container"></div>
+
+        <div class="swipe-container" id="swipe-container">
+            <div class="schedule-card" id="schedule-content"></div>
+        </div>
+        <div class="swipe-hint">← свайп для смены дня →</div>
     </div>
-    <div class="swipe-hint">← свайп для смены дня →</div>
+
+    <div id="exams-view" style="display:none;">
+        <div style="background:rgba(245,197,24,0.12);border:1px solid var(--accent-yellow);border-radius:12px;padding:10px 12px;font-size:12px;color:var(--accent-yellow);font-weight:600;">
+            ⚠ Предварительное расписание — может измениться. Следите за обновлениями в деканате.
+        </div>
+        <div class="schedule-card" id="exams-view-content"></div>
+    </div>
 </div>
 
 <div class="footer">
@@ -886,7 +923,6 @@
     </div>
 </div>
 
-<!-- Модалка дисклеймера -->
 <div class="modal-overlay" id="disclaimerModal" onclick="closeModalOutside(event, 'disclaimerModal')">
     <div class="modal-box" onclick="event.stopPropagation()">
         <h2>⚠ Отказ от ответственности</h2>
@@ -898,7 +934,6 @@
     </div>
 </div>
 
-<!-- Модалка поиска -->
 <div class="modal-overlay" id="searchModal" onclick="closeModalOutside(event, 'searchModal')">
     <div class="modal-box" onclick="event.stopPropagation()">
         <h2>🔍 Поиск</h2>
@@ -918,7 +953,6 @@
     </div>
 </div>
 
-<!-- Модалка новостей -->
 <div class="modal-overlay" id="newsModal" onclick="closeModalOutside(event, 'newsModal')">
     <div class="modal-box" onclick="event.stopPropagation()">
         <h2>📰 Что нового</h2>
@@ -927,7 +961,6 @@
     </div>
 </div>
 
-<!-- Модалка календаря -->
 <div class="modal-overlay" id="calendarModal" onclick="closeModalOutside(event, 'calendarModal')">
     <div class="modal-box" onclick="event.stopPropagation()">
         <h2>📅 Календарь</h2>
@@ -951,7 +984,6 @@
     </div>
 </div>
 
-<!-- Модалка настроек -->
 <div class="modal-overlay" id="settingsModal" onclick="closeModalOutside(event, 'settingsModal')">
     <div class="modal-box" onclick="event.stopPropagation()">
         <h2>⚙️ Настройки</h2>
@@ -988,23 +1020,35 @@
                     </div>
                     <input type="range" class="range-input" id="stars-speed" min="0.2" max="3" step="0.1" value="1" oninput="updateStarsSpeed(this.value)">
                 </div>
+
                 <div class="setting-row">
                     <div>
-                        <div class="setting-label">Дождь</div>
-                        <div class="setting-desc">Капли падают сверху вниз</div>
+                        <div class="setting-label">Осадки</div>
+                        <div class="setting-desc">Дождь или снег на фоне</div>
                     </div>
                     <label class="switch">
-                        <input type="checkbox" id="rain-toggle" onchange="toggleRain(this.checked)">
+                        <input type="checkbox" id="precip-toggle" onchange="togglePrecip(this.checked)">
                         <span class="slider"></span>
                     </label>
                 </div>
+                <div class="setting-row" id="precip-type-row" style="display:none;">
+                    <div>
+                        <div class="setting-label">Тип осадков</div>
+                        <div class="setting-desc">Дождь или снег</div>
+                    </div>
+                    <div style="display:flex;gap:6px;">
+                        <button class="search-chip" id="precip-rain-btn" onclick="setPrecipType('rain')">🌧 Дождь</button>
+                        <button class="search-chip" id="precip-snow-btn" onclick="setPrecipType('snow')">❄️ Снег</button>
+                    </div>
+                </div>
                 <div class="range-row" id="rain-speed-row" style="display:none;">
                     <div class="range-label-row">
-                        <div class="setting-label">Интенсивность дождя</div>
+                        <div class="setting-label">Интенсивность осадков</div>
                         <div class="range-value" id="rain-speed-value">1.0x</div>
                     </div>
                     <input type="range" class="range-input" id="rain-speed" min="0.3" max="3" step="0.1" value="1" oninput="updateRainSpeed(this.value)">
                 </div>
+
                 <div class="setting-row">
                     <div>
                         <div class="setting-label">Цикл дня и ночи</div>
@@ -1196,8 +1240,21 @@
         { id: 'pop', name: 'Точка', desc: 'Мягкое появление и исчезновение' }
     ];
 
-    const APP_VERSION = '1.3';
+    const APP_VERSION = '1.4';
     const newsData = [
+        {
+            version: '1.4',
+            date: '09.12.26',
+            title: 'Режим экзаменов, снег и счётчик семестра',
+            changes: [
+                'Новый режим просмотра: «Пары» / «Экзамены» — переключение в один тап',
+                'Полное расписание экзаменов по всем предметам семестра (7 экзаменов + зачёт)',
+                'Плашка «Скоро экзамены» появляется за 3 дня до ближайшего экзамена',
+                'Счётчик до конца учебного семестра: дни, часы, минуты, секунды',
+                'Осадки: переключатель дождь/снег с настраиваемой интенсивностью',
+                'Исправления и косметические улучшения'
+            ]
+        },
         {
             version: '1.3',
             date: '09.10.26',
@@ -1206,17 +1263,16 @@
                 'Поиск по названию, типу, преподавателю и аудитории',
                 'Фоновый эффект «Падающие звёзды» с настраиваемой скоростью',
                 'Фоновый эффект «Дождь» с настраиваемой интенсивностью',
-                'Фоновый эффект «Цикл дня и ночи»: солнце и луна ходят по кругу, фон реально меняется (день/ночь)',
+                'Фоновый эффект «Цикл дня и ночи»: солнце и луна ходят по кругу',
                 'Солнце и луна никогда не видны одновременно',
-                'Перелив и цикл дня/ночи — взаимоисключающие. Звёзды и дождь совместимы со всем',
+                'Перелив и цикл дня/ночи — взаимоисключающие',
                 'Эффекты клика: рябь, мягкая вспышка, плавная точка',
-                'Настройки разложены по категориям',
-                'И прочие косметические изменения'
+                'Настройки разложены по категориям'
             ]
         },
         {
             version: '1.2',
-            date: '9.10.26',
+            date: '09.10.26',
             title: 'Календарь, новости и точное расписание',
             changes: [
                 'Добавлен календарь на весь семестр',
@@ -1244,7 +1300,7 @@
         },
         {
             version: '1.0',
-            date: '7.10.26',
+            date: '07.10.26',
             title: 'Первый релиз',
             changes: [
                 'Базовое расписание на 1 и 2 неделю',
@@ -1255,10 +1311,79 @@
         }
     ];
 
+        // ============ ЭКЗАМЕНЫ ============
+    const examsData = [
+        {
+            subject: 'Элементы автоматизированного электропривода',
+            type: 'Консультация',
+            date: '2027-01-08',
+            time: '15:40',
+            room: 'ауд. 108 корп. 11А',
+            prep: 'ст. пр. Беляцкая А.П.'
+        },
+        {
+            subject: 'Элементы автоматизированного электропривода',
+            type: 'Экзамен',
+            date: '2027-01-09',
+            time: '09:00',
+            room: 'ауд. 108 корп. 11А',
+            prep: 'ст. пр. Беляцкая А.П.'
+        },
+        {
+            subject: 'Микропроцессорные средства в автоматизированном электроприводе',
+            type: 'Консультация',
+            date: '2027-01-14',
+            time: '15:40',
+            room: 'ауд. 108 корп. 11А',
+            prep: 'доц. Опейко О.Ф.'
+        },
+        {
+            subject: 'Микропроцессорные средства в автоматизированном электроприводе',
+            type: 'Экзамен',
+            date: '2027-01-15',
+            time: '09:00',
+            room: 'ауд. 108 корп. 11А',
+            prep: 'доц. Опейко О.Ф.'
+        },
+        {
+            subject: 'Теория электропривода',
+            type: 'Консультация',
+            date: '2027-01-18',
+            time: '15:40',
+            room: 'ауд. 108 корп. 11А',
+            prep: 'ст. пр. Нитиевский С.А.'
+        },
+        {
+            subject: 'Теория электропривода',
+            type: 'Экзамен',
+            date: '2027-01-19',
+            time: '09:00',
+            room: 'ауд. 108 корп. 11А',
+            prep: 'ст. пр. Нитиевский С.А.'
+        },
+        {
+            subject: 'Экономика предприятия',
+            type: 'Консультация',
+            date: '2027-01-23',
+            time: '13:55',
+            room: 'ауд. 685 корп. 2',
+            prep: 'ст. пр. Лапченко Д.А.'
+        },
+        {
+            subject: 'Экономика предприятия',
+            type: 'Экзамен',
+            date: '2027-01-25',
+            time: '09:00',
+            room: 'ауд. 802 корп. 2',
+            prep: 'ст. пр. Лапченко Д.А.'
+        }
+    ];
+
     // ============ СОСТОЯНИЕ ============
     let currentWeek = 2;
     let realWeek = 2;
     let currentDay = 'ПТ';
+    let currentMode = 'classes'; // 'classes' | 'exams'
     let activeEffect = 'glow';
     let activeClickEffect = 'none';
     let bgAnimated = false;
@@ -1296,11 +1421,79 @@
     function mixHex(hexA, hexB, t) {
         const A = hexToRgbArr(hexA);
         const B = hexToRgbArr(hexB);
-        return [
-            lerp(A[0], B[0], t),
-            lerp(A[1], B[1], t),
-            lerp(A[2], B[2], t)
-        ];
+        return [lerp(A[0], B[0], t), lerp(A[1], B[1], t), lerp(A[2], B[2], t)];
+    }
+
+    // ============ РЕЖИМ: ПАРЫ / ЭКЗАМЕНЫ ============
+    function setMode(mode) {
+        currentMode = mode;
+        document.getElementById('btn-mode-classes').classList.toggle('active', mode === 'classes');
+        document.getElementById('btn-mode-exams').classList.toggle('active', mode === 'exams');
+
+        const classesView = document.getElementById('classes-view');
+        const examsView = document.getElementById('exams-view');
+
+        if (mode === 'exams') {
+            classesView.style.display = 'none';
+            examsView.style.display = 'flex';
+            renderExamsView();
+        } else {
+            classesView.style.display = 'flex';
+            examsView.style.display = 'none';
+        }
+    }
+
+    function openExams() { setMode('exams'); }
+
+    function renderExamsView() {
+        const container = document.getElementById('exams-view-content');
+        if (!container) return;
+        if (!examsData.length) {
+            container.innerHTML = '<div class="empty-state">Расписание экзаменов пока не опубликовано</div>';
+            return;
+        }
+        const sorted = [...examsData].sort((a, b) =>
+            new Date(a.date + 'T' + (a.time || '00:00')) - new Date(b.date + 'T' + (b.time || '00:00'))
+        );
+        const today = new Date();
+        const todayMid = new Date(today.getFullYear(), today.getMonth(), today.getDate());
+        const dayShort = ['Вс','Пн','Вт','Ср','Чт','Пт','Сб'];
+
+        container.innerHTML = sorted.map((ex, idx) => {
+            const d = new Date(ex.date + 'T' + (ex.time || '00:00'));
+            const dateStr = d.toLocaleDateString('ru-RU', { day: '2-digit', month: '2-digit' });
+            const dn = dayShort[d.getDay()];
+            const emoji = getEmoji(ex.subject);
+            const examMid = new Date(d.getFullYear(), d.getMonth(), d.getDate());
+            const diffDays = Math.round((examMid - todayMid) / (1000 * 60 * 60 * 24));
+            const isToday = diffDays === 0;
+
+            let badge = '';
+            if (isToday) badge = '<span class="badge badge-kons">сегодня</span>';
+            else if (diffDays === 1) badge = '<span class="badge badge-lek">завтра</span>';
+            else if (diffDays > 0) badge = `<span class="badge badge-prak">через ${diffDays} дн.</span>`;
+            else badge = '<span class="badge badge-laba">прошёл</span>';
+
+            const typeKey = ex.type === 'Зачёт' ? 'конс' : 'лаба';
+            const currentClass = isToday ? ' current' : '';
+
+            return `
+                <div class="schedule-item${currentClass}" data-type="${typeKey}" style="animation-delay:${idx * 0.04}s">
+                    ${isToday ? '<div class="current-label">сегодня</div>' : ''}
+                    <div class="time-col">
+                        <div class="time-start">${dateStr}</div>
+                        <div class="time-end">${dn}</div>
+                        <div class="time-remaining">${ex.time || '—'}</div>
+                    </div>
+                    <div class="info-col">
+                        <div class="subject-name"><span class="subject-emoji">${emoji}</span>${ex.subject}</div>
+                        <div class="subject-details">📌 ${ex.type} ${badge}</div>
+                        <div class="subject-details">👤 ${ex.prep}</div>
+                        <div class="subject-details">📍 ${ex.room}</div>
+                    </div>
+                </div>
+            `;
+        }).join('');
     }
 
     // ============ ТЕМА ============
@@ -1415,7 +1608,10 @@
     function applyBodyExtras() {
         if (bgAnimated) document.body.classList.add('bg-animated');
         if (typeof starsOn !== 'undefined' && starsOn) document.body.classList.add('stars-on');
-        if (typeof rainOn !== 'undefined' && rainOn) document.body.classList.add('rain-on');
+        if (typeof precipOn !== 'undefined' && precipOn) {
+            if (precipType === 'snow') document.body.classList.add('snow-on');
+            else document.body.classList.add('rain-on');
+        }
         if (typeof dayNightOn !== 'undefined' && dayNightOn) document.body.classList.add('daynight-on');
     }
 
@@ -1521,7 +1717,7 @@
         localStorage.setItem('scheduleBgAnimated', enabled ? '1' : '0');
     }
 
-    // ============ ФОН: ПАДАЮЩИЕ ЗВЁЗДЫ ============
+    // ============ ФОН: ЗВЁЗДЫ ============
     let starsOn = false;
     let starsSpeed = 1.0;
     let starsAnimId = null;
@@ -1565,22 +1761,16 @@
                 angle: Math.PI / 4 + (Math.random() - 0.5) * 0.3
             });
         }
-        window.addEventListener('resize', () => {
-            canvas.width = window.innerWidth;
-            canvas.height = window.innerHeight;
-        });
     }
 
     function startStars() {
         if (starsAnimId) return;
         const canvas = document.getElementById('stars-canvas');
         const ctx = canvas.getContext('2d');
-
         function tick() {
             ctx.clearRect(0, 0, canvas.width, canvas.height);
             ctx.lineCap = 'round';
             const accent = getComputedStyle(document.body).getPropertyValue('--accent-green').trim() || '#0d5c3f';
-
             starsArray.forEach(s => {
                 ctx.beginPath();
                 ctx.strokeStyle = accent;
@@ -1591,10 +1781,8 @@
                 ctx.moveTo(s.x, s.y);
                 ctx.lineTo(s.x - dx, s.y - dy);
                 ctx.stroke();
-
                 s.x += Math.cos(s.angle) * s.speed * starsSpeed;
                 s.y += Math.sin(s.angle) * s.speed * starsSpeed;
-
                 if (s.x > canvas.width + 30 || s.y > canvas.height + 30) {
                     s.x = Math.random() * canvas.width * 0.5 - 100;
                     s.y = -20 - Math.random() * 100;
@@ -1616,84 +1804,116 @@
         ctx.clearRect(0, 0, canvas.width, canvas.height);
     }
 
-    // ============ ФОН: ДОЖДЬ ============
-    let rainOn = false;
+    // ============ ФОН: ОСАДКИ ============
+    let precipOn = false;
+    let precipType = 'rain';
     let rainIntensity = 1.0;
     let rainAnimId = null;
     let rainArray = [];
 
-    function toggleRain(enabled) {
-        rainOn = enabled;
+    function togglePrecip(enabled) {
+        precipOn = enabled;
+        const typeRow = document.getElementById('precip-type-row');
         const speedRow = document.getElementById('rain-speed-row');
         if (enabled) {
-            document.body.classList.add('rain-on');
+            document.body.classList.toggle('rain-on', precipType === 'rain');
+            document.body.classList.toggle('snow-on', precipType === 'snow');
+            typeRow.style.display = 'flex';
             speedRow.style.display = 'flex';
-            initRain();
-            startRain();
+            initPrecip();
+            startPrecip();
         } else {
-            document.body.classList.remove('rain-on');
+            document.body.classList.remove('rain-on', 'snow-on');
+            typeRow.style.display = 'none';
             speedRow.style.display = 'none';
-            stopRain();
+            stopPrecip();
         }
-        localStorage.setItem('scheduleRainOn', enabled ? '1' : '0');
+        localStorage.setItem('schedulePrecipOn', enabled ? '1' : '0');
+        updatePrecipButtons();
+    }
+
+    function setPrecipType(type) {
+        precipType = type;
+        localStorage.setItem('schedulePrecipType', type);
+        if (!precipOn) { updatePrecipButtons(); return; }
+        document.body.classList.toggle('rain-on', type === 'rain');
+        document.body.classList.toggle('snow-on', type === 'snow');
+        stopPrecip();
+        initPrecip();
+        startPrecip();
+        updatePrecipButtons();
+    }
+
+    function updatePrecipButtons() {
+        const r = document.getElementById('precip-rain-btn');
+        const s = document.getElementById('precip-snow-btn');
+        if (r) r.style.borderColor = precipType === 'rain' ? 'var(--accent-green)' : 'var(--border-color)';
+        if (s) s.style.borderColor = precipType === 'snow' ? 'var(--accent-green)' : 'var(--border-color)';
     }
 
     function updateRainSpeed(val) {
         rainIntensity = parseFloat(val);
         document.getElementById('rain-speed-value').textContent = rainIntensity.toFixed(1) + 'x';
         localStorage.setItem('scheduleRainSpeed', val);
-        if (rainOn) initRain();
+        if (precipOn) {
+            stopPrecip();
+            initPrecip();
+            startPrecip();
+        }
     }
 
-    function initRain() {
-        const canvas = document.getElementById('rain-canvas');
+    function initPrecip() {
+        const isSnow = precipType === 'snow';
+        const canvas = document.getElementById(isSnow ? 'snow-canvas' : 'rain-canvas');
         canvas.width = window.innerWidth;
         canvas.height = window.innerHeight;
         rainArray = [];
-        const baseCount = Math.floor(window.innerWidth / 10);
+        const baseCount = Math.floor(window.innerWidth / (isSnow ? 12 : 10));
         const count = Math.max(40, Math.floor(baseCount * rainIntensity));
         for (let i = 0; i < count; i++) {
             rainArray.push({
                 x: Math.random() * canvas.width,
                 y: Math.random() * canvas.height,
-                len: 8 + Math.random() * 14,
-                speed: 4 + Math.random() * 6,
-                alpha: 0.2 + Math.random() * 0.5,
-                thickness: 0.8 + Math.random() * 0.8
+                len: isSnow ? 2 + Math.random() * 3 : 8 + Math.random() * 14,
+                speed: isSnow ? 1 + Math.random() * 2 : 4 + Math.random() * 6,
+                alpha: isSnow ? 0.4 + Math.random() * 0.6 : 0.2 + Math.random() * 0.5,
+                thickness: isSnow ? 2 + Math.random() * 2 : 0.8 + Math.random() * 0.8,
+                drift: isSnow ? (Math.random() - 0.5) * 0.8 : -0.4
             });
         }
-        window.addEventListener('resize', () => {
-            canvas.width = window.innerWidth;
-            canvas.height = window.innerHeight;
-        });
     }
 
-    function startRain() {
+    function startPrecip() {
         if (rainAnimId) return;
-        const canvas = document.getElementById('rain-canvas');
+        const isSnow = precipType === 'snow';
+        const canvas = document.getElementById(isSnow ? 'snow-canvas' : 'rain-canvas');
         const ctx = canvas.getContext('2d');
-
         function tick() {
             ctx.clearRect(0, 0, canvas.width, canvas.height);
-            const accent = getComputedStyle(document.body).getPropertyValue('--text-muted').trim() || '#888';
-
+            const color = isSnow ? '#ffffff'
+                : (getComputedStyle(document.body).getPropertyValue('--text-muted').trim() || '#888');
             rainArray.forEach(r => {
                 ctx.beginPath();
-                ctx.strokeStyle = accent;
                 ctx.globalAlpha = r.alpha;
-                ctx.lineWidth = r.thickness;
-                ctx.moveTo(r.x, r.y);
-                ctx.lineTo(r.x - 1.5, r.y + r.len);
-                ctx.stroke();
-
+                if (isSnow) {
+                    ctx.fillStyle = color;
+                    ctx.arc(r.x, r.y, r.len, 0, Math.PI * 2);
+                    ctx.fill();
+                } else {
+                    ctx.strokeStyle = color;
+                    ctx.lineWidth = r.thickness;
+                    ctx.moveTo(r.x, r.y);
+                    ctx.lineTo(r.x - 1.5, r.y + r.len);
+                    ctx.stroke();
+                }
                 r.y += r.speed * rainIntensity;
-                r.x -= 0.4 * rainIntensity;
-
+                r.x += r.drift * rainIntensity;
                 if (r.y > canvas.height + 20) {
                     r.y = -20 - Math.random() * 40;
                     r.x = Math.random() * canvas.width;
                 }
                 if (r.x < -10) r.x = canvas.width + 10;
+                if (r.x > canvas.width + 10) r.x = -10;
             });
             ctx.globalAlpha = 1;
             rainAnimId = requestAnimationFrame(tick);
@@ -1701,21 +1921,22 @@
         tick();
     }
 
-    function stopRain() {
+    function stopPrecip() {
         if (rainAnimId) {
             cancelAnimationFrame(rainAnimId);
             rainAnimId = null;
         }
-        const canvas = document.getElementById('rain-canvas');
-        const ctx = canvas.getContext('2d');
-        ctx.clearRect(0, 0, canvas.width, canvas.height);
+        ['rain-canvas', 'snow-canvas'].forEach(id => {
+            const c = document.getElementById(id);
+            if (c) c.getContext('2d').clearRect(0, 0, c.width, c.height);
+        });
     }
 
-    // ============ ФОН: ЦИКЛ ДНЯ И НОЧИ (круговой) ============
+    // ============ ФОН: ДЕНЬ/НОЧЬ ============
     let dayNightOn = false;
     let dayNightDuration = 60;
     let dayNightTimer = null;
-    let dayNightPhase = 0; // 0..1 (полный круг)
+    let dayNightPhase = 0;
 
     function toggleDayNight(enabled) {
         dayNightOn = enabled;
@@ -1736,7 +1957,6 @@
             document.body.classList.remove('daynight-on');
             row.style.display = 'none';
             stopDayNight();
-            // сброс на день
             updateSky(0);
             updateCelestialBodies(0);
         }
@@ -1756,14 +1976,12 @@
     function startDayNight() {
         const step = 50;
         const stepAmount = step / (dayNightDuration * 1000);
-
         dayNightTimer = setInterval(() => {
             dayNightPhase += stepAmount;
             if (dayNightPhase >= 1) dayNightPhase -= 1;
             updateSky(dayNightPhase);
             updateCelestialBodies(dayNightPhase);
         }, step);
-
         updateSky(dayNightPhase);
         updateCelestialBodies(dayNightPhase);
     }
@@ -1775,46 +1993,35 @@
         }
     }
 
-    // θ = phase * 2π. День = sin(θ) > 0. Ночь = sin(θ) < 0.
-    // Цвет неба интерполируется между ночным и дневным в зависимости от sin(θ).
     function updateSky(phase) {
         const theta = phase * 2 * Math.PI;
         const s = Math.sin(theta);
-        const dayFactor = Math.max(0, s);   // 0..1, 1 = зенит солнца
-        // Дневная яркость
+        const dayFactor = Math.max(0, s);
         const style = getComputedStyle(document.body);
         const dayColor1 = style.getPropertyValue('--sky-day-1').trim() || '#3d6b52';
         const dayColor2 = style.getPropertyValue('--sky-day-2').trim() || '#1f3428';
         const nightColor1 = style.getPropertyValue('--sky-night-1').trim() || '#04101e';
         const nightColor2 = style.getPropertyValue('--sky-night-2').trim() || '#000206';
-
         const top = mixHex(nightColor1, dayColor1, dayFactor);
         const bottom = mixHex(nightColor2, dayColor2, dayFactor);
-
         const bg = document.getElementById('daynight-bg');
         bg.style.background = `linear-gradient(180deg, ${rgbArrToStr(top)}, ${rgbArrToStr(bottom)})`;
     }
 
-    // θ = phase * 2π. Светило на небе при sin(θ) > 0.
-    // Солнце — первая половина (θ ∈ [0, π]). Луна — вторая (θ ∈ [π, 2π]).
     function updateCelestialBodies(phase) {
         const sunEl = document.getElementById('sun');
         const moonEl = document.getElementById('moon');
         if (!sunEl || !moonEl) return;
-
         const w = window.innerWidth;
         const h = window.innerHeight;
-
         const theta = phase * 2 * Math.PI;
 
-        // Солнце
-        const sunAngle = theta; // 0..2π, но видно только при sin > 0
+        const sunAngle = theta;
         const sunSin = Math.sin(sunAngle);
-        const sunX = w * 0.5 + w * 0.5 * Math.cos(sunAngle); // слева → центр → справа
-        const sunY = h * 0.75 - h * 0.55 * sunSin;            // горизонт → зенит → горизонт
+        const sunX = w * 0.5 + w * 0.5 * Math.cos(sunAngle);
+        const sunY = h * 0.75 - h * 0.55 * sunSin;
         const sunVisible = sunSin > 0;
 
-        // Луна — та же дуга, но сдвинута на π
         const moonAngle = theta + Math.PI;
         const moonSin = Math.sin(moonAngle);
         const moonX = w * 0.5 + w * 0.5 * Math.cos(moonAngle);
@@ -1828,10 +2035,6 @@
         moonEl.style.opacity = moonVisible ? Math.min(1, moonSin * 1.5).toFixed(3) : '0';
     }
 
-    window.addEventListener('resize', () => {
-        if (dayNightOn) updateCelestialBodies(dayNightPhase);
-    });
-
     // ============ НАСТРОЙКИ ============
     function openSettings() {
         renderEffectsList();
@@ -1841,14 +2044,16 @@
         document.getElementById('stars-speed').value = starsSpeed;
         document.getElementById('stars-speed-value').textContent = starsSpeed.toFixed(1) + 'x';
         document.getElementById('stars-speed-row').style.display = starsOn ? 'flex' : 'none';
-        document.getElementById('rain-toggle').checked = rainOn;
+        document.getElementById('precip-toggle').checked = precipOn;
+        document.getElementById('precip-type-row').style.display = precipOn ? 'flex' : 'none';
         document.getElementById('rain-speed').value = rainIntensity;
         document.getElementById('rain-speed-value').textContent = rainIntensity.toFixed(1) + 'x';
-        document.getElementById('rain-speed-row').style.display = rainOn ? 'flex' : 'none';
+        document.getElementById('rain-speed-row').style.display = precipOn ? 'flex' : 'none';
         document.getElementById('daynight-toggle').checked = dayNightOn;
         document.getElementById('daynight-speed').value = dayNightDuration;
         document.getElementById('daynight-speed-value').textContent = dayNightDuration + ' с';
         document.getElementById('daynight-speed-row').style.display = dayNightOn ? 'flex' : 'none';
+        updatePrecipButtons();
         openModal('settingsModal');
     }
 
@@ -1860,8 +2065,9 @@
         if (!confirm('Сбросить все настройки?')) return;
         ['scheduleTheme', 'scheduleCustomColors', 'scheduleEffect',
          'scheduleClickEffect', 'scheduleBgAnimated', 'scheduleStarsOn',
-         'scheduleStarsSpeed', 'scheduleRainOn', 'scheduleRainSpeed',
-         'scheduleDayNightOn', 'scheduleDayNightSpeed'].forEach(k => localStorage.removeItem(k));
+         'scheduleStarsSpeed', 'schedulePrecipOn', 'schedulePrecipType',
+         'scheduleRainSpeed', 'scheduleDayNightOn', 'scheduleDayNightSpeed'
+        ].forEach(k => localStorage.removeItem(k));
         location.reload();
     }
 
@@ -1920,6 +2126,42 @@
         const seen = localStorage.getItem('newsSeenVersion');
         if (seen !== APP_VERSION) btn.classList.add('has-badge');
         else btn.classList.remove('has-badge');
+    }
+
+    // ============ СЧЁТЧИК ДО КОНЦА СЕМЕСТРА ============
+    const SEMESTER_END_DATE = new Date(2026, 11, 27, 23, 59, 59);
+
+    function updateSemesterCountdown() {
+        const el = document.getElementById('semester-countdown');
+        if (!el) return;
+        const now = new Date();
+        let diff = SEMESTER_END_DATE - now;
+        if (diff <= 0) {
+            el.innerHTML = '🎉 <b>Учебный семестр завершён</b>';
+            el.style.color = 'var(--accent-green)';
+            return;
+        }
+        const days = Math.floor(diff / (1000 * 60 * 60 * 24));
+        diff -= days * 1000 * 60 * 60 * 24;
+        const hours = Math.floor(diff / (1000 * 60 * 60));
+        diff -= hours * 1000 * 60 * 60;
+        const mins = Math.floor(diff / (1000 * 60));
+        diff -= mins * 1000 * 60;
+        const secs = Math.floor(diff / 1000);
+        el.innerHTML = `⏳ До конца учебного семестра: <b>${days} д ${hours} ч ${mins} м ${secs} с</b>`;
+    }
+
+    // ============ ПЛАШКА «СКОРО ЭКЗАМЕНЫ» ============
+    function updateExamHint() {
+        const el = document.getElementById('exam-hint');
+        if (!el) return;
+        const now = new Date();
+        const hasSoonExam = examsData.some(ex => {
+            const d = new Date(ex.date + 'T' + (ex.time || '00:00'));
+            const diffMs = d - now;
+            return diffMs >= 0 && diffMs <= 3 * 24 * 60 * 60 * 1000;
+        });
+        el.classList.toggle('visible', hasSoonExam);
     }
 
     // ============ КАЛЕНДАРЬ ============
@@ -2060,6 +2302,7 @@
         updateDaysActive();
         updateDayCounts();
         renderSchedule();
+        setMode('classes');
         closeModal('calendarModal');
     }
 
@@ -2285,22 +2528,20 @@
 
     function collectSubjectsByType(type) {
         const result = {};
-        const add = (subj, prep, room, day, week, time) => {
+        const add = (subj, prep, room, day, week, time, t) => {
             const key = subj.toLowerCase().trim();
-            if (!result[key]) {
-                result[key] = { name: subj, emoji: getEmoji(subj), prep, room, occurrences: [] };
-            }
-            result[key].occurrences.push({ day, week, time });
+            if (!result[key]) result[key] = { name: subj, emoji: getEmoji(subj), prep, room, occurrences: [] };
+            result[key].occurrences.push({ day, week, time, type: t });
         };
         [week1Data, week2Data].forEach((weekData, weekIdx) => {
             Object.entries(weekData).forEach(([day, items]) => {
                 items.forEach(item => {
                     if (item.subgroups) {
                         item.subgroups.forEach(sub => {
-                            if (sub.type === type) add(sub.subject, sub.prep, sub.room, day, weekIdx + 1, `${item.time}–${item.end}`);
+                            if (sub.type === type) add(sub.subject, sub.prep, sub.room, day, weekIdx + 1, `${item.time}–${item.end}`, sub.type);
                         });
                     } else if (item.type === type) {
-                        add(item.subject, item.prep, item.room, day, weekIdx + 1, `${item.time}–${item.end}`);
+                        add(item.subject, item.prep, item.room, day, weekIdx + 1, `${item.time}–${item.end}`, item.type);
                     }
                 });
             });
@@ -2313,9 +2554,7 @@
         const result = {};
         const add = (subj, prep, room, day, week, time, type) => {
             const key = subj.toLowerCase().trim();
-            if (!result[key]) {
-                result[key] = { name: subj, emoji: getEmoji(subj), prep, room, occurrences: [] };
-            }
+            if (!result[key]) result[key] = { name: subj, emoji: getEmoji(subj), prep, room, occurrences: [] };
             result[key].occurrences.push({ day, week, time, type });
         };
         [week1Data, week2Data].forEach((weekData, weekIdx) => {
@@ -2323,9 +2562,7 @@
                 items.forEach(item => {
                     if (item.subgroups) {
                         item.subgroups.forEach(sub => {
-                            if ((sub.prep || '').toLowerCase().includes(q)) {
-                                add(sub.subject, sub.prep, sub.room, day, weekIdx + 1, `${item.time}–${item.end}`, sub.type);
-                            }
+                            if ((sub.prep || '').toLowerCase().includes(q)) add(sub.subject, sub.prep, sub.room, day, weekIdx + 1, `${item.time}–${item.end}`, sub.type);
                         });
                     } else if ((item.prep || '').toLowerCase().includes(q)) {
                         add(item.subject, item.prep, item.room, day, weekIdx + 1, `${item.time}–${item.end}`, item.type);
@@ -2341,9 +2578,7 @@
         const result = {};
         const add = (subj, prep, room, day, week, time, type) => {
             const key = subj.toLowerCase().trim();
-            if (!result[key]) {
-                result[key] = { name: subj, emoji: getEmoji(subj), prep, room, occurrences: [] };
-            }
+            if (!result[key]) result[key] = { name: subj, emoji: getEmoji(subj), prep, room, occurrences: [] };
             result[key].occurrences.push({ day, week, time, type });
         };
         [week1Data, week2Data].forEach((weekData, weekIdx) => {
@@ -2351,9 +2586,7 @@
                 items.forEach(item => {
                     if (item.subgroups) {
                         item.subgroups.forEach(sub => {
-                            if ((sub.room || '').toLowerCase().includes(q)) {
-                                add(sub.subject, sub.prep, sub.room, day, weekIdx + 1, `${item.time}–${item.end}`, sub.type);
-                            }
+                            if ((sub.room || '').toLowerCase().includes(q)) add(sub.subject, sub.prep, sub.room, day, weekIdx + 1, `${item.time}–${item.end}`, sub.type);
                         });
                     } else if ((item.room || '').toLowerCase().includes(q)) {
                         add(item.subject, item.prep, item.room, day, weekIdx + 1, `${item.time}–${item.end}`, item.type);
@@ -2364,290 +2597,188 @@
         return Object.values(result);
     }
 
-    function collectAllSubjects() {
-        const subjects = {};
+    function collectSubjectsByQuery(query) {
+        const q = query.toLowerCase().trim();
+        const result = {};
         const add = (subj, prep, room, day, week, time, type) => {
             const key = subj.toLowerCase().trim();
-            if (!subjects[key]) {
-                subjects[key] = { name: subj, emoji: getEmoji(subj), prep, room, occurrences: [] };
-            }
-            subjects[key].occurrences.push({ day, week, time, type });
+            if (!result[key]) result[key] = { name: subj, emoji: getEmoji(subj), prep, room, occurrences: [] };
+            result[key].occurrences.push({ day, week, time, type });
         };
         [week1Data, week2Data].forEach((weekData, weekIdx) => {
             Object.entries(weekData).forEach(([day, items]) => {
                 items.forEach(item => {
                     if (item.subgroups) {
                         item.subgroups.forEach(sub => {
-                            add(sub.subject, sub.prep, sub.room, day, weekIdx + 1, `${item.time}–${item.end}`, sub.type);
+                            if ((sub.subject || '').toLowerCase().includes(q)) add(sub.subject, sub.prep, sub.room, day, weekIdx + 1, `${item.time}–${item.end}`, sub.type);
                         });
-                    } else {
+                    } else if ((item.subject || '').toLowerCase().includes(q)) {
                         add(item.subject, item.prep, item.room, day, weekIdx + 1, `${item.time}–${item.end}`, item.type);
                     }
                 });
             });
         });
-        return subjects;
+        return Object.values(result);
     }
 
-    const allSubjects = collectAllSubjects();
-
-    function buildSearchResultsHtml(items) {
-        if (items.length === 0) return '';
-        return items.map(s => {
-            const byDay = {};
-            s.occurrences.forEach(o => {
-                if (!byDay[o.day]) byDay[o.day] = new Set();
-                byDay[o.day].add(o.week);
+    function doSearch(query) {
+        const results = document.getElementById('search-results');
+        const q = query.trim();
+        if (!q) {
+            results.innerHTML = '<div class="search-hint">Введи название, тип, препода или кабинет</div>';
+            return;
+        }
+        const typeAlias = detectTypeQuery(q);
+        let found = [];
+        if (typeAlias) {
+            found = collectSubjectsByType(typeAlias.type);
+        } else {
+            const bySubject = collectSubjectsByQuery(q);
+            const byPrep = collectSubjectsByPrep(q);
+            const byRoom = collectSubjectsByRoom(q);
+            const seen = new Set();
+            [...bySubject, ...byPrep, ...byRoom].forEach(item => {
+                const key = item.name.toLowerCase();
+                if (!seen.has(key)) { seen.add(key); found.push(item); }
             });
-            const daysInfo = Object.entries(byDay).map(([day, weeks]) => {
-                const weekStr = [...weeks].sort().join(', ');
-                return `<b>${daysMap[day]}</b> (${weekStr} нед.)`;
-            }).join(' · ');
-
-            const metaLine = (s.prep || s.room)
-                ? `<div class="search-result-meta">${s.prep ? '👤 ' + s.prep : ''}${s.prep && s.room ? ' · ' : ''}${s.room ? '📍 ' + s.room : ''}</div>`
-                : '';
-
+        }
+        if (!found.length) {
+            results.innerHTML = `<div class="search-hint">Ничего не найдено по запросу «${q}»</div>`;
+            return;
+        }
+        results.innerHTML = found.map(item => {
+            const days = {};
+            item.occurrences.forEach(o => {
+                if (!days[o.day]) days[o.day] = new Set();
+                days[o.day].add(o.week);
+            });
+            const dayStr = Object.entries(days).map(([d, weeks]) =>
+                `<b>${daysMap[d]}</b> (${[...weeks].map(w => w + ' нед.').join(', ')})`
+            ).join(' · ');
             return `
                 <div class="search-result">
-                    <div class="search-result-title">
-                        <span>${s.emoji}</span>
-                        <span>${s.name}</span>
-                    </div>
-                    <div class="search-result-days">📅 ${daysInfo}</div>
-                    ${metaLine}
+                    <div class="search-result-title"><span class="subject-emoji">${item.emoji}</span>${item.name}</div>
+                    <div class="search-result-days">${dayStr}</div>
+                    <div class="search-result-meta">👤 ${item.prep || '—'} · 📍 ${item.room || '—'}</div>
                 </div>
             `;
         }).join('');
     }
 
-    function quickSearch(v) {
-        document.getElementById('search-input').value = v;
-        doSearch(v);
+    function quickSearch(q) {
+        const input = document.getElementById('search-input');
+        input.value = q;
+        doSearch(q);
     }
 
-    function doSearch(query) {
-        const q = query.toLowerCase().trim();
-        const results = document.getElementById('search-results');
-
-        if (!q) {
-            results.innerHTML = '<div class="search-hint">Введи название, тип, препода или кабинет</div>';
-            return;
-        }
-
-        const typeMatch = detectTypeQuery(q);
-        if (typeMatch) {
-            const items = collectSubjectsByType(typeMatch.type);
-            if (items.length === 0) {
-                results.innerHTML = `<div class="search-hint">По типу «${typeMatch.label}» ничего не найдено</div>`;
-                return;
-            }
-            const header = `<div class="search-hint" style="padding: 8px 0 4px;">Все ${typeMatch.label} за семестр:</div>`;
-            results.innerHTML = header + buildSearchResultsHtml(items);
-            return;
-        }
-
-        const nameMatches = Object.values(allSubjects).filter(s => s.name.toLowerCase().includes(q));
-        if (nameMatches.length > 0) {
-            results.innerHTML = buildSearchResultsHtml(nameMatches);
-            return;
-        }
-
-        const prepMatches = collectSubjectsByPrep(q);
-        if (prepMatches.length > 0) {
-            const header = `<div class="search-hint" style="padding: 8px 0 4px;">Пары преподавателя:</div>`;
-            results.innerHTML = header + buildSearchResultsHtml(prepMatches);
-            return;
-        }
-
-        const roomMatches = collectSubjectsByRoom(q);
-        if (roomMatches.length > 0) {
-            const header = `<div class="search-hint" style="padding: 8px 0 4px;">Пары в аудитории:</div>`;
-            results.innerHTML = header + buildSearchResultsHtml(roomMatches);
-            return;
-        }
-
-        results.innerHTML = `<div class="search-hint">Ничего не найдено по запросу «${query}»</div>`;
-    }
-
-    // ============ SHARE ============
+    // ============ ПОДЕЛИТЬСЯ ============
     function shareDay() {
+        if (currentMode === 'exams') {
+            let text = 'Расписание экзаменов:\n\n';
+            examsData.forEach(ex => {
+                const d = new Date(ex.date + 'T' + (ex.time || '00:00'));
+                text += `${d.toLocaleDateString('ru-RU')} ${ex.time || ''} — ${ex.subject} (${ex.room})\n`;
+            });
+            if (navigator.share) navigator.share({ title: 'Экзамены', text }).catch(() => {});
+            else if (navigator.clipboard) navigator.clipboard.writeText(text).then(() => alert('Скопировано')).catch(() => alert(text));
+            else alert(text);
+            return;
+        }
         const data = getCurrentData();
-        if (data.length === 0) { alert('В этот день пар нет'); return; }
-        let text = `📅 Расписание на ${daysMap[currentDay]} (${currentWeek} неделя)\n\n`;
+        if (!data.length) { alert('В этот день пар нет'); return; }
+        let text = `Расписание на ${daysMap[currentDay]} (${currentWeek} неделя):\n\n`;
         data.forEach(item => {
             if (item.subgroups) {
-                text += `${item.time}–${item.end}:\n`;
+                text += `${item.time}-${item.end}:\n`;
                 item.subgroups.forEach(sub => {
-                    text += `  · ${sub.subgroup}: ${sub.subject} (${sub.room})\n`;
+                    text += `  ${sub.subgroup}: ${sub.subject} (${sub.room})\n`;
                 });
             } else {
-                const room = item.room ? ` — ${item.room}` : '';
-                text += `${item.time}–${item.end}: ${item.subject}${room}\n`;
+                text += `${item.time}-${item.end}: ${item.subject}`;
+                if (item.room) text += ` (${item.room})`;
+                text += '\n';
             }
         });
-        text += `\nГруппа 10705124 · ФИТР`;
-        if (navigator.share) {
-            navigator.share({ title: 'Расписание БНТУ', text }).catch(() => {});
-        } else {
-            navigator.clipboard.writeText(text).then(() => {
-                alert('Расписание скопировано!');
-            }).catch(() => alert(text));
-        }
+        if (navigator.share) navigator.share({ title: 'Расписание', text }).catch(() => {});
+        else if (navigator.clipboard) navigator.clipboard.writeText(text).then(() => alert('Скопировано в буфер обмена')).catch(() => alert(text));
+        else alert(text);
     }
 
-    // ============ УВЕДОМЛЕНИЯ ============
-    function scheduleNotifications() {
-        if (!('Notification' in window)) return;
-        if (Notification.permission === 'default') {
-            if (!localStorage.getItem('notifAsked')) {
-                localStorage.setItem('notifAsked', '1');
-                setTimeout(() => Notification.requestPermission(), 3000);
-            }
-        }
-    }
-
-    function checkUpcomingClass() {
-        if (Notification.permission !== 'granted') return;
-        if (currentWeek !== realWeek) return;
-        const data = getCurrentData();
-        const now = nowMinutes();
-        data.forEach(item => {
-            const startMin = timeToMinutes(item.time);
-            const diff = startMin - now;
-            if (diff > 0 && diff <= 15) {
-                const key = `notif_${currentDay}_${currentWeek}_${item.time}`;
-                if (!localStorage.getItem(key)) {
-                    localStorage.setItem(key, '1');
-                    const subj = item.subgroups ? item.subgroups.map(s => s.subject).join(' / ') : item.subject;
-                    new Notification('Скоро пара!', {
-                        body: `${item.time} — ${subj}${item.room ? ' (' + item.room + ')' : ''}`,
-                        icon: 'data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxOTIgMTkyIj48cmVjdCB3aWR0aD0iMTkyIiBoZWlnaHQ9IjE5MiIgcng9IjMyIiBmaWxsPSIjMGQ1YzNmIi8+PHRleHQgeD0iOTYiIHk9IjEyNSIgZm9udC1zaXplPSI5MCIgdGV4dC1hbmNob3I9Im1pZGRsZSIgZmlsbD0iI2ZmZiI+8J+ThTwvdGV4dD48L3N2Zz4='
-                    });
-                }
-            }
-        });
-    }
-
-    // ============ СВАЙПЫ ============
-    function initSwipe() {
-        const container = document.getElementById('swipe-container');
-        let startX = 0, startY = 0, isSwiping = false;
-        container.addEventListener('touchstart', (e) => {
-            startX = e.touches[0].clientX;
-            startY = e.touches[0].clientY;
-            isSwiping = false;
-        }, { passive: true });
-        container.addEventListener('touchmove', (e) => {
-            if (!startX) return;
-            const dx = e.touches[0].clientX - startX;
-            const dy = e.touches[0].clientY - startY;
-            if (Math.abs(dx) > Math.abs(dy) && Math.abs(dx) > 10) isSwiping = true;
-        }, { passive: true });
-        container.addEventListener('touchend', (e) => {
-            if (!isSwiping) return;
-            const dx = e.changedTouches[0].clientX - startX;
-            if (Math.abs(dx) > 60) {
-                const idx = daysOrder.indexOf(currentDay);
-                const nextIdx = dx < 0
-                    ? (idx + 1) % daysOrder.length
-                    : (idx - 1 + daysOrder.length) % daysOrder.length;
-                currentDay = daysOrder[nextIdx];
-                updateDaysActive();
-                renderSchedule();
-            }
-            startX = 0; startY = 0; isSwiping = false;
-        });
-    }
-
-    // ============ PWA ============
-    function initPWA() {
-        if ('serviceWorker' in navigator) {
-            const swCode = `
-                self.addEventListener('install', e => self.skipWaiting());
-                self.addEventListener('activate', e => self.clients.claim());
-                self.addEventListener('fetch', e => {
-                    e.respondWith(
-                        caches.match(e.request).then(r => r || fetch(e.request).catch(() => caches.match('/')))
-                    );
-                });
-            `;
-            const blob = new Blob([swCode], { type: 'application/javascript' });
-            navigator.serviceWorker.register(URL.createObjectURL(blob)).catch(() => {});
-        }
-    }
-
-    // ============ INIT ============
+    // ============ ИНИЦИАЛИЗАЦИЯ ============
     function init() {
-        loadTheme();
-
-        const savedEffect = localStorage.getItem('scheduleEffect') || 'glow';
-        applyEffect(savedEffect);
-
-        const savedClickEffect = localStorage.getItem('scheduleClickEffect') || 'none';
-        activeClickEffect = savedClickEffect;
-        initClickEffects();
-
         bgAnimated = localStorage.getItem('scheduleBgAnimated') === '1';
-        if (bgAnimated) document.body.classList.add('bg-animated');
-
         starsOn = localStorage.getItem('scheduleStarsOn') === '1';
         starsSpeed = parseFloat(localStorage.getItem('scheduleStarsSpeed') || '1');
+        precipOn = localStorage.getItem('schedulePrecipOn') === '1';
+        precipType = localStorage.getItem('schedulePrecipType') || 'rain';
+        rainIntensity = parseFloat(localStorage.getItem('scheduleRainSpeed') || '1');
+        dayNightOn = localStorage.getItem('scheduleDayNightOn') === '1';
+        dayNightDuration = parseInt(localStorage.getItem('scheduleDayNightSpeed') || '60', 10);
+        activeClickEffect = localStorage.getItem('scheduleClickEffect') || 'none';
+
+        loadTheme();
+
+        const savedEffect = localStorage.getItem('scheduleEffect');
+        applyEffect(savedEffect || 'glow');
+
+        if (bgAnimated) document.body.classList.add('bg-animated');
         if (starsOn) {
             document.body.classList.add('stars-on');
             initStars();
             startStars();
-            setTimeout(() => {
-                const row = document.getElementById('stars-speed-row');
-                if (row) row.style.display = 'flex';
-                const val = document.getElementById('stars-speed-value');
-                if (val) val.textContent = starsSpeed.toFixed(1) + 'x';
-            }, 100);
         }
-
-        rainOn = localStorage.getItem('scheduleRainOn') === '1';
-        rainIntensity = parseFloat(localStorage.getItem('scheduleRainSpeed') || '1');
-        if (rainOn) {
-            document.body.classList.add('rain-on');
-            initRain();
-            startRain();
-            setTimeout(() => {
-                const row = document.getElementById('rain-speed-row');
-                if (row) row.style.display = 'flex';
-                const val = document.getElementById('rain-speed-value');
-                if (val) val.textContent = rainIntensity.toFixed(1) + 'x';
-            }, 100);
+        if (precipOn) {
+            document.body.classList.toggle('rain-on', precipType === 'rain');
+            document.body.classList.toggle('snow-on', precipType === 'snow');
+            initPrecip();
+            startPrecip();
         }
-
-        dayNightOn = localStorage.getItem('scheduleDayNightOn') === '1';
-        dayNightDuration = parseInt(localStorage.getItem('scheduleDayNightSpeed') || '60', 10);
         if (dayNightOn) {
-            if (bgAnimated) {
-                bgAnimated = false;
-                document.body.classList.remove('bg-animated');
-                localStorage.setItem('scheduleBgAnimated', '0');
-            }
             document.body.classList.add('daynight-on');
-            dayNightPhase = 0;
             startDayNight();
         }
 
-        setCurrentDay();
         calculateWeekNumber();
+        setCurrentDay();
         initDays();
         renderSchedule();
-        initSwipe();
-        initPWA();
-        scheduleNotifications();
         updateNewsBadge();
+        updateExamHint();
+        initClickEffects();
 
-        setInterval(() => {
+        updateSemesterCountdown();
+        setInterval(updateSemesterCountdown, 1000);
+
+        const swipeContainer = document.getElementById('swipe-container');
+        let swipeStartX = 0;
+        swipeContainer.addEventListener('touchstart', e => {
+            swipeStartX = e.touches[0].clientX;
+        }, { passive: true });
+        swipeContainer.addEventListener('touchend', e => {
+            const dx = e.changedTouches[0].clientX - swipeStartX;
+            if (Math.abs(dx) < 50) return;
+            const idx = daysOrder.indexOf(currentDay);
+            if (dx < 0 && idx < daysOrder.length - 1) {
+                currentDay = daysOrder[idx + 1];
+            } else if (dx > 0 && idx > 0) {
+                currentDay = daysOrder[idx - 1];
+            } else return;
+            updateDaysActive();
             renderSchedule();
-            checkUpcomingClass();
-        }, 60000);
+        }, { passive: true });
+
+        window.addEventListener('resize', () => {
+            const starsCanvas = document.getElementById('stars-canvas');
+            if (starsOn) {
+                starsCanvas.width = window.innerWidth;
+                starsCanvas.height = window.innerHeight;
+            }
+            if (precipOn) initPrecip();
+            if (dayNightOn) updateCelestialBodies(dayNightPhase);
+        });
     }
 
-    init();
+    document.addEventListener('DOMContentLoaded', init);
 </script>
 </body>
 </html>
