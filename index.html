@@ -6,11 +6,11 @@
     <meta name="theme-color" content="#121212">
     <meta name="apple-mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-    <title>BNTU Support - Расписание</title>
+    <title>BNTU Support - Подарок</title>
 
     <script>
         const manifest = {
-            name: "BNTU Support - Расписание",
+            name: "BNTU Support - Подарок",
             short_name: "BNTU",
             start_url: ".",
             display: "standalone",
@@ -50,6 +50,8 @@
             --sky-day-2: #1f3428;
             --sky-night-1: #04101e;
             --sky-night-2: #000206;
+
+            --tractor-color: #d32f2f;
         }
 
         body.theme-dark {
@@ -177,6 +179,43 @@
                         0 0 60px 24px rgba(140, 160, 220, 0.20);
         }
 
+        /* Трактор-белорус */
+        #tractor-layer {
+            position: fixed;
+            left: 0; right: 0; bottom: 0;
+            height: 140px;
+            pointer-events: none;
+            z-index: 2;
+            display: none;
+            overflow: hidden;
+        }
+        body.tractor-on #tractor-layer { display: block; }
+        #tractor {
+            position: absolute;
+            bottom: 26px;
+            left: 0;
+            width: 150px;
+            height: 90px;
+            will-change: transform;
+        }
+        #tractor svg {
+            width: 100%; height: 100%; display: block;
+            transform: scaleX(-1); /* разворачиваем: ковш справа, морда вперёд */
+        }
+        .tractor-body { fill: var(--tractor-color); }
+        .tractor-dark { fill: #1f2937; }
+        .tractor-glass { fill: rgba(180, 220, 255, 0.85); }
+        .tractor-metal { fill: #9ca3af; }
+        .tractor-wheel { fill: #111827; }
+        .tractor-hub { fill: #6b7280; }
+        .tractor-logo-bg { fill: #ffffff; }
+        .tractor-logo-text {
+            fill: #b91c1c;
+            font-family: 'Arial Narrow', Arial, Helvetica, sans-serif;
+            font-weight: 700;
+            letter-spacing: 0.2px;
+        }
+
         .click-ripple {
             position: fixed; border-radius: 50%;
             pointer-events: none;
@@ -235,7 +274,7 @@
         .app-container {
             width: 100%; max-width: 420px;
             display: flex; flex-direction: column; gap: 16px;
-            position: relative; z-index: 2;
+            position: relative; z-index: 3;
         }
 
         .header {
@@ -243,26 +282,6 @@
             padding: 0 4px; gap: 12px;
         }
         .header-left { display: flex; flex-direction: column; gap: 6px; flex: 1; align-items: flex-start; }
-        .week-counter {
-            font-size: 11px; color: var(--accent-green);
-            background-color: var(--bg-card);
-            border: 1px solid var(--accent-green);
-            padding: 4px 10px; border-radius: 10px;
-            display: inline-block; width: fit-content;
-            font-weight: 600; transition: all 0.25s ease;
-        }
-        .week-counter.warning { color: var(--accent-yellow); border-color: var(--accent-yellow); }
-        .back-to-current {
-            display: none; font-size: 11px;
-            color: var(--accent-yellow);
-            background-color: rgba(245, 197, 24, 0.1);
-            border: 1px solid var(--accent-yellow);
-            padding: 4px 10px; border-radius: 10px;
-            cursor: pointer; font-weight: 600;
-            transition: all 0.2s ease; font-family: var(--font-family);
-        }
-        .back-to-current:hover { background-color: var(--accent-yellow); color: #121212; }
-        .back-to-current.visible { display: inline-block; }
 
         .exam-hint {
             font-size: 10px; color: var(--accent-yellow);
@@ -274,16 +293,6 @@
         }
         .exam-hint:hover { background: var(--accent-yellow); color: #121212; }
         .exam-hint.visible { display: inline-block; }
-
-        .semester-countdown {
-            font-size: 11px; color: var(--text-muted);
-            background: var(--bg-card);
-            border: 1px solid var(--border-color);
-            padding: 4px 10px; border-radius: 10px;
-            display: inline-block; font-weight: 600;
-            width: fit-content;
-        }
-        .semester-countdown b { color: var(--accent-yellow); }
 
         .header-right { display: flex; flex-direction: column; align-items: flex-end; gap: 4px; }
         .group-id { font-size: 16px; font-weight: 700; }
@@ -335,38 +344,8 @@
             background: linear-gradient(135deg, var(--accent-green), var(--grad-3));
         }
 
-        #classes-view, #exams-view {
+        #gift-view, #exams-view {
             display: flex; flex-direction: column; gap: 16px;
-        }
-
-        .days-scroll {
-            display: flex; gap: 8px; overflow-x: auto;
-            padding-bottom: 4px; scrollbar-width: none;
-        }
-        .days-scroll::-webkit-scrollbar { display: none; }
-
-        .day-btn {
-            position: relative;
-            background-color: var(--bg-card);
-            border: 1px solid var(--border-color);
-            color: var(--text-muted);
-            min-width: 52px; padding: 8px 12px;
-            border-radius: 20px;
-            font-size: 13px; font-weight: 600;
-            cursor: pointer; transition: all 0.3s ease;
-            flex-shrink: 0; font-family: var(--font-family);
-        }
-        .day-btn.active {
-            background-color: var(--accent-green);
-            color: var(--text-main);
-            border-color: var(--accent-green);
-        }
-        .day-btn .day-count {
-            position: absolute; top: -4px; right: -4px;
-            background-color: var(--accent-yellow); color: #121212;
-            font-size: 9px; font-weight: 700;
-            width: 16px; height: 16px; border-radius: 50%;
-            display: flex; align-items: center; justify-content: center;
         }
 
         .schedule-card {
@@ -425,17 +404,6 @@
         .time-start { font-size: 16px; font-weight: 700; color: var(--text-main); }
         .time-end { font-size: 12px; color: var(--text-muted); }
         .time-remaining { font-size: 10px; color: var(--accent-yellow); font-weight: 600; margin-top: 2px; }
-        .progress-bar {
-            position: absolute; bottom: 4px; left: 10px; right: 10px;
-            height: 2px; background-color: rgba(255,255,255,0.08);
-            border-radius: 2px; overflow: hidden;
-        }
-        .progress-bar::after {
-            content: ''; display: block; height: 100%;
-            background-color: var(--accent-green);
-            width: var(--progress, 0%);
-            transition: width 1s linear;
-        }
         .info-col { flex: 1; display: flex; flex-direction: column; gap: 4px; }
         .subject-name { font-size: 14px; font-weight: 700; line-height: 1.2; }
         .subject-details {
@@ -454,19 +422,6 @@
         .badge-lek { background-color: #1a3a2a; color: #81c784; }
         .badge-prak { background-color: #2a2a3a; color: #90caf9; }
 
-        .subgroups-container { display: flex; flex-direction: column; gap: 8px; width: 100%; }
-        .subgroup-block {
-            background-color: rgba(255, 255, 255, 0.03);
-            border: 1px solid rgba(255, 255, 255, 0.08);
-            border-radius: 12px; padding: 10px;
-            display: flex; flex-direction: column; gap: 4px;
-        }
-        .subgroup-title { font-size: 10px; color: var(--accent-green); font-weight: 700; text-transform: uppercase; }
-        .subgroup-subject { font-size: 13px; font-weight: 700; line-height: 1.2; }
-        .subgroup-details {
-            font-size: 11px; color: var(--text-muted);
-            display: flex; align-items: center; gap: 4px;
-        }
         .empty-state { text-align: center; color: var(--text-muted); padding: 20px 0; font-size: 14px; }
 
         .footer {
@@ -562,51 +517,6 @@
             font-family: var(--font-family);
         }
         .modal-close:hover { opacity: 0.88; }
-
-        .search-input {
-            width: 100%; padding: 12px 14px;
-            border-radius: 14px;
-            background-color: var(--bg-dark);
-            border: 1px solid var(--border-color);
-            color: var(--text-main);
-            font-size: 14px; font-family: var(--font-family);
-            outline: none; transition: border-color 0.2s;
-        }
-        .search-input:focus { border-color: var(--accent-green); }
-        .search-chips { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px; }
-        .search-chip {
-            font-size: 11px; padding: 5px 10px;
-            border-radius: 10px;
-            background-color: rgba(255,255,255,0.04);
-            border: 1px solid var(--border-color);
-            color: var(--text-muted);
-            cursor: pointer; transition: all 0.2s;
-            font-family: var(--font-family); font-weight: 600;
-        }
-        .search-chip:hover {
-            color: var(--text-main);
-            border-color: var(--accent-green);
-            background-color: rgba(13, 92, 63, 0.15);
-        }
-        .search-results {
-            margin-top: 14px;
-            display: flex; flex-direction: column; gap: 10px;
-            max-height: 50vh; overflow-y: auto;
-        }
-        .search-result {
-            background-color: rgba(255,255,255,0.03);
-            border: 1px solid rgba(255,255,255,0.08);
-            border-radius: 12px; padding: 10px 12px;
-        }
-        .search-result-title {
-            font-size: 13px; font-weight: 700;
-            margin-bottom: 4px;
-            display: flex; align-items: center; gap: 6px;
-        }
-        .search-result-days { font-size: 11px; color: var(--text-muted); line-height: 1.5; }
-        .search-result-days b { color: var(--accent-yellow); font-weight: 600; }
-        .search-result-meta { font-size: 11px; color: var(--text-muted); margin-top: 4px; line-height: 1.4; }
-        .search-hint { font-size: 12px; color: var(--text-muted); text-align: center; padding: 16px 0; }
 
         .settings-section {
             margin-bottom: 12px;
@@ -730,13 +640,6 @@
             50% { transform: scale(1.25); opacity: 0.7; }
         }
 
-        .swipe-container { touch-action: pan-y; position: relative; }
-        .swipe-hint {
-            text-align: center; font-size: 10px;
-            color: var(--text-muted); opacity: 0.5;
-            margin-top: 14px; user-select: none;
-        }
-
         .news-list { display: flex; flex-direction: column; gap: 14px; margin-top: 10px; }
         .news-item {
             border: 1px solid var(--border-color);
@@ -775,75 +678,365 @@
             animation: pulseBadge 2s ease-in-out infinite;
         }
 
-        .calendar-header {
-            display: flex; align-items: center; justify-content: space-between;
-            margin-bottom: 14px; gap: 8px;
-        }
-        .calendar-month { font-size: 14px; font-weight: 700; color: var(--text-main); text-align: center; flex: 1; }
-        .calendar-nav {
-            width: 30px; height: 30px; border-radius: 50%;
+        /* ================== ЗАМОК / ПОДАРОК ================== */
+        .gift-wrap {
+            position: relative;
+            min-height: 420px;
+            border-radius: 24px;
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 28px 18px;
+            background:
+                radial-gradient(120% 90% at 50% 0%, rgba(13, 92, 63, 0.35) 0%, transparent 60%),
+                var(--bg-card);
             border: 1px solid var(--border-color);
-            background: transparent; color: var(--text-main);
-            cursor: pointer; font-size: 14px;
-            display: inline-flex; align-items: center; justify-content: center;
-            transition: all 0.2s; font-family: var(--font-family);
+            backdrop-filter: blur(var(--effect-blur));
         }
-        .calendar-nav:hover { background-color: rgba(255,255,255,0.08); border-color: var(--accent-green); }
-        .calendar-nav:disabled { opacity: 0.25; cursor: not-allowed; }
-        .calendar-weekdays {
-            display: grid; grid-template-columns: repeat(7, 1fr);
-            gap: 4px; margin-bottom: 6px;
+
+        .gift-box {
+            position: relative;
+            width: min(240px, 70vw);
+            height: min(240px, 70vw);
+            border-radius: 22px;
+            background: linear-gradient(145deg, var(--grad-3), var(--grad-1));
+            box-shadow: 0 18px 40px rgba(0,0,0,0.45), inset 0 2px 0 rgba(255,255,255,0.12);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            animation: giftFloat 4s ease-in-out infinite;
+            z-index: 2;
         }
-        .calendar-weekday {
-            text-align: center; font-size: 10px; font-weight: 700;
-            color: var(--text-muted); text-transform: uppercase; padding: 4px 0;
+        @keyframes giftFloat {
+            0%, 100% { transform: translateY(0) rotate(-1.2deg); }
+            50% { transform: translateY(-10px) rotate(1.2deg); }
         }
-        .calendar-weekday.weekend { color: #ef4444; }
-        .calendar-grid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 4px; }
-        .calendar-day {
-            aspect-ratio: 1; border-radius: 10px;
-            border: 1px solid transparent;
-            background-color: rgba(255,255,255,0.02);
-            color: var(--text-main); cursor: pointer;
-            font-size: 12px; font-weight: 600;
-            display: flex; align-items: center; justify-content: center;
-            transition: all 0.15s; position: relative;
-            font-family: var(--font-family);
+
+        .gift-box::before,
+        .gift-box::after {
+            content: '';
+            position: absolute;
+            background: linear-gradient(90deg, var(--accent-yellow), #ffe27a, var(--accent-yellow));
+            box-shadow: 0 0 18px rgba(245, 197, 24, 0.35);
         }
-        .calendar-day:hover:not(.disabled) {
-            background-color: rgba(255,255,255,0.08);
-            border-color: var(--accent-green);
-        }
-        .calendar-day.empty { background: transparent; cursor: default; }
-        .calendar-day.disabled { opacity: 0.25; cursor: not-allowed; }
-        .calendar-day.weekend { color: #ef4444; }
-        .calendar-day.today { border-color: var(--accent-green); background-color: rgba(13, 92, 63, 0.2); }
-        .calendar-day.selected {
-            background-color: var(--accent-green); color: #fff;
-            border-color: var(--accent-green);
-            box-shadow: 0 0 10px rgba(13, 92, 63, 0.6);
-        }
-        .calendar-day.selected.weekend { background-color: #ef4444; border-color: #ef4444; color: #fff; }
-        .calendar-day .dot {
-            position: absolute; bottom: 3px; left: 50%;
+        .gift-box::before {
+            left: 50%; top: 0; bottom: 0;
+            width: 16%;
             transform: translateX(-50%);
-            width: 4px; height: 4px; border-radius: 50%;
-            background-color: var(--accent-yellow);
         }
-        .calendar-day.selected .dot { background-color: #fff; }
-        .calendar-go-btn {
-            margin-top: 16px; width: 100%;
-            background-color: var(--accent-green); color: #fff;
-            border: none; padding: 12px; border-radius: 14px;
-            font-size: 14px; font-weight: 700;
-            cursor: pointer; transition: all 0.2s;
-            font-family: var(--font-family);
-            display: flex; align-items: center; justify-content: center; gap: 6px;
+        .gift-box::after {
+            top: 50%; left: 0; right: 0;
+            height: 16%;
+            transform: translateY(-50%);
         }
-        .calendar-go-btn:hover { opacity: 0.9; transform: translateY(-1px); }
+
+        .gift-lid {
+            position: absolute;
+            left: -4%;
+            right: -4%;
+            top: -10%;
+            height: 22%;
+            border-radius: 16px 16px 8px 8px;
+            background: linear-gradient(145deg, var(--grad-1), var(--grad-3));
+            border: 1px solid rgba(255,255,255,0.12);
+            box-shadow: 0 8px 18px rgba(0,0,0,0.35), inset 0 2px 0 rgba(255,255,255,0.15);
+            z-index: 4;
+            transform-origin: 50% 100%;
+        }
+        .gift-lid::before {
+            content: '';
+            position: absolute;
+            left: 50%; top: 0; bottom: 0;
+            width: 16%;
+            transform: translateX(-50%);
+            background: linear-gradient(90deg, var(--accent-yellow), #ffe27a, var(--accent-yellow));
+        }
+
+        .gift-bow {
+            position: relative;
+            z-index: 5;
+            font-size: 46px;
+            filter: drop-shadow(0 4px 8px rgba(0,0,0,0.45));
+            animation: bowPulse 2.4s ease-in-out infinite;
+            margin-top: 6px;
+        }
+        @keyframes bowPulse {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.08); }
+        }
+
+        /* Цепи: ровные звенья-кольца через SVG-фон */
+        .chains-layer {
+            position: absolute;
+            inset: 0;
+            pointer-events: none;
+            z-index: 9;
+            overflow: hidden;
+        }
+        .chain {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            height: 20px;
+            transform-origin: 0 50%;
+            opacity: 0.98;
+            background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='28' height='20' viewBox='0 0 28 20'%3E%3Cg fill='none' stroke='%23cbd5e1' stroke-width='3.5'%3E%3Cellipse cx='8' cy='10' rx='7' ry='4.5'/%3E%3Cellipse cx='22' cy='10' rx='4.5' ry='7'/%3E%3C/g%3E%3Cg fill='none' stroke='%236b7280' stroke-width='1.4'%3E%3Cellipse cx='8' cy='10' rx='7' ry='4.5'/%3E%3Cellipse cx='22' cy='10' rx='4.5' ry='7'/%3E%3C/g%3E%3C/svg%3E");
+            background-repeat: repeat-x;
+            background-size: 28px 20px;
+            filter: drop-shadow(0 2px 3px rgba(0,0,0,0.6));
+        }
+
+        /* Замок поверх коробки и цепей */
+        .gift-lock {
+            position: absolute;
+            z-index: 10;
+            width: 74px;
+            height: 86px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            filter: drop-shadow(0 6px 12px rgba(0,0,0,0.6));
+            pointer-events: none;
+            left: 0; top: 0;
+            transform: translate(-50%, -50%);
+        }
+        .lock-shackle {
+            width: 44px;
+            height: 40px;
+            border: 8px solid #cbd5e1;
+            border-bottom: none;
+            border-radius: 24px 24px 0 0;
+            background: transparent;
+        }
+        .lock-body {
+            width: 64px;
+            height: 50px;
+            border-radius: 10px;
+            background: linear-gradient(160deg, #f5c518, #b8860b);
+            border: 2px solid #8a6d0b;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 24px;
+            box-shadow: inset 0 2px 0 rgba(255,255,255,0.35);
+        }
+
+        .timer-block {
+            position: relative;
+            z-index: 7;
+            margin-top: 26px;
+            text-align: center;
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+            width: 100%;
+        }
+        .timer-caption {
+            font-size: 12px;
+            letter-spacing: 1.5px;
+            text-transform: uppercase;
+            color: var(--text-muted);
+            font-weight: 700;
+        }
+        .timer-digits {
+            display: flex;
+            justify-content: center;
+            gap: 8px;
+            flex-wrap: wrap;
+        }
+        .timer-cell {
+            min-width: 56px;
+            padding: 8px 6px;
+            border-radius: 14px;
+            background: rgba(0,0,0,0.35);
+            border: 1px solid var(--border-color);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 2px;
+        }
+        .timer-cell b {
+            font-size: 22px;
+            font-weight: 800;
+            color: var(--accent-yellow);
+            line-height: 1;
+            font-variant-numeric: tabular-nums;
+        }
+        .timer-cell span {
+            font-size: 9px;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            color: var(--text-muted);
+            font-weight: 600;
+        }
+        .gift-locked-note {
+            font-size: 11px;
+            color: var(--text-muted);
+            text-align: center;
+            z-index: 7;
+            margin-top: 6px;
+        }
+
+        .gift-opened {
+            display: none;
+            flex-direction: column;
+            gap: 14px;
+            align-items: center;
+            text-align: center;
+            padding: 8px 4px;
+            animation: fadeInUp 0.6s ease both;
+        }
+        .gift-opened .opened-emoji { font-size: 52px; filter: drop-shadow(0 6px 14px rgba(245,197,24,0.4)); }
+        .gift-opened .opened-title {
+            font-size: 17px;
+            font-weight: 800;
+            color: var(--accent-yellow);
+            line-height: 1.3;
+        }
+        .gift-opened .opened-text {
+            font-size: 13.5px;
+            line-height: 1.65;
+            color: var(--text-main);
+            max-width: 340px;
+            background: rgba(255,255,255,0.04);
+            border: 1px solid var(--border-color);
+            border-radius: 16px;
+            padding: 16px 16px;
+        }
+        .gift-opened .opened-sign {
+            font-size: 12px;
+            color: var(--text-muted);
+        }
+
+        .gift-unlocked .gift-box,
+        .gift-unlocked .chains-layer,
+        .gift-unlocked .gift-lock,
+        .gift-unlocked .timer-block,
+        .gift-unlocked .gift-locked-note {
+            display: none;
+        }
+        .gift-unlocked .gift-opened { display: flex; }
+
+        /* ===== АНИМАЦИЯ ОТКРЫВАНИЯ ===== */
+        .gift-opening .gift-lid {
+            animation: lidFly 0.85s cubic-bezier(.2,.8,.25,1) forwards;
+        }
+        @keyframes lidFly {
+            0%   { transform: translateY(0) rotate(0deg); opacity: 1; }
+            35%  { transform: translateY(-46px) rotate(-10deg); opacity: 1; }
+            100% { transform: translateY(-140px) rotate(-38deg); opacity: 0; }
+        }
+
+        .gift-opening .gift-bow {
+            animation: bowFly 0.85s cubic-bezier(.2,.8,.25,1) forwards;
+        }
+        @keyframes bowFly {
+            0%   { transform: scale(1) translateY(0); opacity: 1; }
+            35%  { transform: scale(1.15) translateY(-30px); opacity: 1; }
+            100% { transform: scale(0.6) translateY(-120px) rotate(25deg); opacity: 0; }
+        }
+
+        .gift-opening .gift-box {
+            animation: boxPop 0.85s cubic-bezier(.2,.8,.25,1) forwards;
+        }
+        @keyframes boxPop {
+            0%   { transform: scale(1) rotate(0deg); filter: brightness(1); }
+            30%  { transform: scale(1.06) rotate(-2deg); filter: brightness(1.35); }
+            60%  { transform: scale(0.96) rotate(2deg); filter: brightness(1.6); }
+            100% { transform: scale(1.02) rotate(0deg); filter: brightness(1.1); opacity: 0; }
+        }
+
+        .gift-opening .gift-lock {
+            animation: lockDrop 0.9s cubic-bezier(.3,.7,.3,1) forwards;
+        }
+        @keyframes lockDrop {
+            0%   { transform: translate(-50%, -50%) rotate(0deg); opacity: 1; }
+            25%  { transform: translate(-50%, -58%) rotate(-14deg); opacity: 1; }
+            60%  { transform: translate(-50%, 40%) rotate(22deg); opacity: 1; }
+            100% { transform: translate(-50%, 120%) rotate(40deg); opacity: 0; }
+        }
+
+        .gift-opening .chain {
+            animation: chainSnap 0.7s cubic-bezier(.3,.7,.3,1) forwards;
+        }
+        @keyframes chainSnap {
+            0%   { opacity: 0.98; filter: brightness(1); }
+            25%  { opacity: 1; filter: brightness(1.8); }
+            100% { opacity: 0; filter: brightness(2); }
+        }
+
+        .gift-opening .timer-block {
+            animation: timerFade 0.45s ease forwards;
+        }
+        @keyframes timerFade {
+            0%   { opacity: 1; transform: scale(1); }
+            100% { opacity: 0; transform: scale(0.92); }
+        }
+
+        .gift-opening .gift-opened {
+            display: flex;
+            animation: openedReveal 0.7s 0.35s ease both;
+        }
+        @keyframes openedReveal {
+            0%   { opacity: 0; transform: translateY(14px) scale(0.96); }
+            100% { opacity: 1; transform: translateY(0) scale(1); }
+        }
+
+        .gift-opening .gift-wrap::after {
+            content: '';
+            position: absolute;
+            inset: 0;
+            border-radius: 24px;
+            background: radial-gradient(circle at 50% 45%, rgba(245,197,24,0.85) 0%, rgba(245,197,24,0.25) 35%, transparent 70%);
+            animation: openFlash 0.7s ease forwards;
+            pointer-events: none;
+            z-index: 11;
+        }
+        @keyframes openFlash {
+            0%   { opacity: 0; }
+            20%  { opacity: 0.9; }
+            100% { opacity: 0; }
+        }
+
+        .gift-confetti {
+            position: absolute;
+            inset: 0;
+            pointer-events: none;
+            z-index: 12;
+            overflow: hidden;
+        }
+        .confetti-piece {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            width: 8px;
+            height: 12px;
+            border-radius: 2px;
+            opacity: 0;
+            animation: confettiFly 1.1s cubic-bezier(.15,.7,.3,1) forwards;
+        }
+        @keyframes confettiFly {
+            0%   { opacity: 0; transform: translate(-50%, -50%) scale(0.4) rotate(0deg); }
+            15%  { opacity: 1; }
+            100% { opacity: 0; transform: translate(calc(-50% + var(--dx)), calc(-50% + var(--dy))) scale(1) rotate(var(--rot)); }
+        }
+
+        .exam-warning {
+            background:rgba(245,197,24,0.12);
+            border:1px solid var(--accent-yellow);
+            border-radius:12px;
+            padding:10px 12px;
+            font-size:12px;
+            color:var(--accent-yellow);
+            font-weight:600;
+        }
 
         @media (max-width: 500px) {
             body { padding-bottom: 84px; }
+            .timer-cell { min-width: 48px; }
+            .timer-cell b { font-size: 19px; }
         }
     </style>
 </head>
@@ -859,49 +1052,100 @@
     <div id="moon"></div>
 </div>
 
+<div id="tractor-layer">
+    <div id="tractor">
+        <svg viewBox="0 0 150 90" xmlns="http://www.w3.org/2000/svg">
+            <!-- ковш -->
+            <path d="M4 62 L22 54 L30 62 L30 76 L10 76 Z" class="tractor-metal"/>
+            <rect x="22" y="60" width="18" height="6" class="tractor-dark"/>
+            <!-- корпус -->
+            <rect x="38" y="42" width="70" height="26" rx="5" class="tractor-body"/>
+            <!-- эмблема Беларус -->
+            <rect x="46" y="48" width="38" height="12" rx="2" class="tractor-logo-bg"/>
+            <text x="65" y="57" text-anchor="middle" font-size="6.5"
+                  textLength="32" lengthAdjust="spacingAndGlyphs"
+                  class="tractor-logo-text">БЕЛАРУС</text>
+            <!-- кабина -->
+            <rect x="74" y="18" width="34" height="28" rx="4" class="tractor-body"/>
+            <rect x="79" y="23" width="24" height="18" rx="2" class="tractor-glass"/>
+            <rect x="74" y="14" width="36" height="6" rx="3" class="tractor-dark"/>
+            <!-- выхлопная -->
+            <rect x="62" y="26" width="6" height="18" rx="2" class="tractor-dark"/>
+            <!-- большие задние колёса -->
+            <circle cx="112" cy="66" r="20" class="tractor-wheel"/>
+            <circle cx="112" cy="66" r="9" class="tractor-hub"/>
+            <!-- малые передние -->
+            <circle cx="48" cy="70" r="13" class="tractor-wheel"/>
+            <circle cx="48" cy="70" r="6" class="tractor-hub"/>
+        </svg>
+    </div>
+</div>
+
 <div class="app-container">
     <div class="header">
         <div class="header-left">
-            <div class="week-counter" id="week-counter">— неделя</div>
-            <button class="back-to-current" id="back-to-current" onclick="goToCurrentWeek()">↩ К текущей</button>
             <div class="exam-hint" id="exam-hint" onclick="setMode('exams')">🎓 Скоро экзамены</div>
-            <div class="semester-countdown" id="semester-countdown">⏳ До конца семестра: —</div>
         </div>
         <div class="header-right">
             <div class="group-id">10705124</div>
             <div class="group-info">ФИТР · 3 курс</div>
             <div class="header-buttons">
                 <button class="icon-btn" onclick="setMode('exams')" title="Экзамены">🎓</button>
-                <button class="icon-btn" onclick="openCalendar()" title="Календарь">📅</button>
                 <button class="icon-btn" id="btn-news" onclick="openNews()" title="Что нового">📰</button>
-                <button class="icon-btn" onclick="openSearch()" title="Поиск">🔍</button>
-                <button class="icon-btn" onclick="shareDay()" title="Поделиться">📤</button>
+                <button class="icon-btn" onclick="sharePage()" title="Поделиться">📤</button>
                 <button class="icon-btn accent" onclick="openDisclaimer()" title="Отказ от ответственности">⚠</button>
             </div>
         </div>
     </div>
 
     <div class="toggle-group" id="mode-toggle">
-        <button class="toggle-btn active" id="btn-mode-classes" onclick="setMode('classes')">📚 Пары</button>
+        <button class="toggle-btn active" id="btn-mode-gift" onclick="setMode('gift')">🎁 Подарок</button>
         <button class="toggle-btn" id="btn-mode-exams" onclick="setMode('exams')">🎓 Экзамены</button>
     </div>
 
-    <div id="classes-view">
-        <div class="toggle-group">
-            <button class="toggle-btn" id="btn-week1" onclick="setWeek(1)">1 неделя</button>
-            <button class="toggle-btn active" id="btn-week2" onclick="setWeek(2)">2 неделя</button>
-        </div>
+    <div id="gift-view">
+        <div class="gift-wrap" id="gift-wrap">
+            <div class="chains-layer" id="chains-layer">
+                <div class="chain" data-angle="35"></div>
+                <div class="chain" data-angle="145"></div>
+                <div class="chain" data-angle="215"></div>
+                <div class="chain" data-angle="325"></div>
+            </div>
 
-        <div class="days-scroll" id="days-container"></div>
+            <div class="gift-box" id="gift-box">
+                <div class="gift-lid"></div>
+                <div class="gift-bow">🎀</div>
+            </div>
 
-        <div class="swipe-container" id="swipe-container">
-            <div class="schedule-card" id="schedule-content"></div>
+            <div class="gift-lock" id="gift-lock">
+                <div class="lock-shackle"></div>
+                <div class="lock-body">🔒</div>
+            </div>
+
+            <div class="timer-block" id="timer-block">
+                <div class="timer-caption">До открытия подарка</div>
+                <div class="timer-digits" id="timer-digits">
+                    <div class="timer-cell"><b id="td-days">00</b><span>дней</span></div>
+                    <div class="timer-cell"><b id="td-hours">00</b><span>часов</span></div>
+                    <div class="timer-cell"><b id="td-mins">00</b><span>минут</span></div>
+                    <div class="timer-cell"><b id="td-secs">00</b><span>секунд</span></div>
+                </div>
+                <div class="gift-locked-note">Подарок откроется 31 декабря в 23:50 (МСК)</div>
+            </div>
+
+            <div class="gift-confetti" id="gift-confetti"></div>
+
+            <div class="gift-opened" id="gift-opened">
+                <div class="opened-emoji">🎄✨</div>
+                <div class="opened-title">С наступающим праздником!</div>
+                <div class="opened-text" id="gift-opened-text"></div>
+                <div class="opened-sign">— твой BNTU Support</div>
+            </div>
         </div>
-        <div class="swipe-hint">← свайп для смены дня →</div>
     </div>
 
     <div id="exams-view" style="display:none;">
-        <div style="background:rgba(245,197,24,0.12);border:1px solid var(--accent-yellow);border-radius:12px;padding:10px 12px;font-size:12px;color:var(--accent-yellow);font-weight:600;">
+        <div class="exam-warning">
             ⚠ Предварительное расписание — может измениться. Следите за обновлениями в деканате.
         </div>
         <div class="schedule-card" id="exams-view-content"></div>
@@ -934,53 +1178,11 @@
     </div>
 </div>
 
-<div class="modal-overlay" id="searchModal" onclick="closeModalOutside(event, 'searchModal')">
-    <div class="modal-box" onclick="event.stopPropagation()">
-        <h2>🔍 Поиск</h2>
-        <input type="text" class="search-input" id="search-input" placeholder="Предмет, тип, препод или кабинет..." oninput="doSearch(this.value)" autocomplete="off">
-        <div class="search-chips">
-            <button class="search-chip" onclick="quickSearch('лек')">лек</button>
-            <button class="search-chip" onclick="quickSearch('прак')">прак</button>
-            <button class="search-chip" onclick="quickSearch('лаба')">лаба</button>
-            <button class="search-chip" onclick="quickSearch('конс')">конс</button>
-            <button class="search-chip" onclick="quickSearch('куратор')">куратор</button>
-            <button class="search-chip" onclick="quickSearch('физра')">физра</button>
-        </div>
-        <div class="search-results" id="search-results">
-            <div class="search-hint">Введи название, тип, препода или кабинет</div>
-        </div>
-        <button class="modal-close" onclick="closeModal('searchModal')">Закрыть</button>
-    </div>
-</div>
-
 <div class="modal-overlay" id="newsModal" onclick="closeModalOutside(event, 'newsModal')">
     <div class="modal-box" onclick="event.stopPropagation()">
         <h2>📰 Что нового</h2>
         <div class="news-list" id="news-list"></div>
         <button class="modal-close" onclick="closeModal('newsModal')">Понятно</button>
-    </div>
-</div>
-
-<div class="modal-overlay" id="calendarModal" onclick="closeModalOutside(event, 'calendarModal')">
-    <div class="modal-box" onclick="event.stopPropagation()">
-        <h2>📅 Календарь</h2>
-        <div class="calendar-header">
-            <button class="calendar-nav" id="cal-prev" onclick="calShiftMonth(-1)">‹</button>
-            <div class="calendar-month" id="cal-month">—</div>
-            <button class="calendar-nav" id="cal-next" onclick="calShiftMonth(1)">›</button>
-        </div>
-        <div class="calendar-weekdays">
-            <div class="calendar-weekday">Пн</div>
-            <div class="calendar-weekday">Вт</div>
-            <div class="calendar-weekday">Ср</div>
-            <div class="calendar-weekday">Чт</div>
-            <div class="calendar-weekday">Пт</div>
-            <div class="calendar-weekday weekend">Сб</div>
-            <div class="calendar-weekday weekend">Вс</div>
-        </div>
-        <div class="calendar-grid" id="cal-grid"></div>
-        <button class="calendar-go-btn" id="cal-go-btn" style="display:none;" onclick="goToSelectedDate()">Перейти к расписанию →</button>
-        <button class="modal-close" onclick="closeModal('calendarModal')">Закрыть</button>
     </div>
 </div>
 
@@ -1037,8 +1239,8 @@
                         <div class="setting-desc">Дождь или снег</div>
                     </div>
                     <div style="display:flex;gap:6px;">
-                        <button class="search-chip" id="precip-rain-btn" onclick="setPrecipType('rain')">🌧 Дождь</button>
-                        <button class="search-chip" id="precip-snow-btn" onclick="setPrecipType('snow')">❄️ Снег</button>
+                        <button class="search-chip" id="precip-rain-btn" onclick="setPrecipType('rain')" style="font-size:11px;padding:5px 10px;border-radius:10px;background-color:rgba(255,255,255,0.04);border:1px solid var(--border-color);color:var(--text-muted);cursor:pointer;font-family:var(--font-family);font-weight:600;">🌧 Дождь</button>
+                        <button class="search-chip" id="precip-snow-btn" onclick="setPrecipType('snow')" style="font-size:11px;padding:5px 10px;border-radius:10px;background-color:rgba(255,255,255,0.04);border:1px solid var(--border-color);color:var(--text-muted);cursor:pointer;font-family:var(--font-family);font-weight:600;">❄️ Снег</button>
                     </div>
                 </div>
                 <div class="range-row" id="rain-speed-row" style="display:none;">
@@ -1066,12 +1268,30 @@
                     </div>
                     <input type="range" class="range-input" id="daynight-speed" min="15" max="300" step="5" value="60" oninput="updateDayNightSpeed(this.value)">
                 </div>
+
+                <div class="setting-row">
+                    <div>
+                        <div class="setting-label">Трактор-белорус</div>
+                        <div class="setting-desc">Убирает снег ковшом</div>
+                    </div>
+                    <label class="switch">
+                        <input type="checkbox" id="tractor-toggle" onchange="toggleTractor(this.checked)">
+                        <span class="slider"></span>
+                    </label>
+                </div>
+                <div class="setting-row" id="tractor-color-row" style="display:none;">
+                    <div>
+                        <div class="setting-label">Цвет трактора</div>
+                        <div class="setting-desc">Кузов трактора</div>
+                    </div>
+                    <input type="color" id="tractor-color-input" value="#d32f2f" onchange="setTractorColor(this.value)" style="width:36px;height:28px;border:none;background:transparent;cursor:pointer;">
+                </div>
             </div>
         </div>
 
         <div class="settings-section" id="sec-fx">
             <div class="settings-section-header" onclick="toggleSection('sec-fx')">
-                <span>✨ Эффекты пары</span><span class="arrow">▶</span>
+                <span>✨ Эффекты</span><span class="arrow">▶</span>
             </div>
             <div class="settings-section-body" id="effects-list"></div>
         </div>
@@ -1097,115 +1317,73 @@
 </div>
 
 <script>
-    // ============ ДАННЫЕ ============
-    const makeItem = (time, end, subject, prep, room, type = '') => ({ time, end, subject, prep, room, type });
-
-    const week1Data = {
-        'ПН': [
-            makeItem('12:00', '13:35', 'Элементы автоматизированного электропривода', 'ст.пр. Беляцкая А.П.', 'а.704 к.8', 'лек'),
-            makeItem('13:55', '15:30', 'Элементы автоматизированного электропривода', 'ст.пр. Беляцкая А.П.', 'а.704 к.8', 'лек'),
-            makeItem('15:40', '17:15', 'Теория электропривода', 'ст.пр. Нитиевский С.А.', 'а.704 к.8', 'лек'),
-            makeItem('17:45', '19:20', 'Физическая культура', '', 'подвал 11б корпуса', 'физра')
-        ],
-        'ВТ': [
-            makeItem('13:55', '15:30', 'Экономика предприятия', 'ст.пр. Лапченко Д.А.', 'а.701 к.8', 'лек'),
-            {
-                time: '15:40', end: '17:15',
-                subgroups: [
-                    { subject: 'Системы управления электроприводами', prep: 'ст.пр. Миронович А.В.', room: 'а.166 к.11A', type: 'лаба', subgroup: '1-я подгруппа' }
-                ]
-            }
-        ],
-        'СР': [
-            {
-                time: '12:00', end: '13:35',
-                subgroups: [
-                    { subject: 'Моделирование систем электропривода', prep: 'ст.пр. Александровский С.В.', room: 'а.420 к.11A', type: 'лаба', subgroup: '1-я подгруппа' },
-                    { subject: 'Микропроцессорные средства в автоматизированном электроприводе', prep: 'доц. Опейко О.Ф.', room: 'а.421 к.11A', type: 'лаба', subgroup: '2-я подгруппа' }
-                ]
-            },
-            {
-                time: '13:55', end: '15:30',
-                subgroups: [
-                    { subject: 'Элементы автоматизированного электропривода', prep: 'ст.пр. Беляцкая А.П.', room: 'а.108 к.11A', type: 'лаба', subgroup: '1-я подгруппа' },
-                    { subject: 'Теория электропривода', prep: 'ст.пр. Нитиевский С.А.', room: 'а.16а к.11A', type: 'лаба', subgroup: '2-я подгруппа' }
-                ]
-            },
-            makeItem('15:40', '17:15', 'Микропроцессорные средства в автоматизированном электроприводе', 'доц. Опейко О.Ф.', 'а.421 к.11A', 'конс'),
-            makeItem('17:45', '19:20', 'Кураторский час', 'ст.пр. Беляцкая А.П.', 'а.16б к.11а', 'куратор')
-        ],
-        'ЧТ': [
-            makeItem('12:00', '13:35', 'Организация и управление предприятием', 'ст.пр. Левковская А.В.', 'а.445 к.1', 'прак'),
-            makeItem('13:55', '15:30', 'Организация и управление предприятием', 'ст.пр. Левковская А.В.', 'а.436 к.1', 'лек'),
-            makeItem('15:40', '17:15', 'Моделирование систем электропривода', 'ст.пр. Александровский С.В.', 'а.436 к.1', 'лек')
-        ],
-        'ПТ': [
-            makeItem('12:00', '13:35', 'Элементы автоматизированного электропривода', 'ст.пр. Беляцкая А.П.', 'а.508 к.11', 'конс'),
-            makeItem('13:55', '15:30', 'Элементы автоматизированного электропривода', 'ст.пр. Беляцкая А.П.', 'а.108 к.11', 'прак'),
-            makeItem('15:40', '17:15', 'Системы управления электроприводами', 'ст.пр. Миронович А.В.', 'а.436 к.1', 'лек'),
-            makeItem('17:45', '19:20', 'Системы управления электроприводами', 'ст.пр. Миронович А.В.', 'а.166 к.11a', 'прак')
-        ],
-        'СБ': [
-            makeItem('08:00', '09:35', 'Экономика предприятия', 'ст.пр. Лапченко Д.А.', 'а.220 к.6', 'прак'),
-            {
-                time: '09:55', end: '11:30',
-                subgroups: [
-                    { subject: 'Моделирование систем электропривода', prep: 'ст.пр. Александровский С.В.', room: 'а.420 к.11A', type: 'лаба', subgroup: '1-я подгруппа' },
-                    { subject: 'Микропроцессорные средства в автоматизированном электроприводе', prep: 'доц. Опейко О.Ф.', room: 'а.421 к.11A', type: 'лаба', subgroup: '2-я подгруппа' }
-                ]
-            },
-            makeItem('11:40', '13:15', 'Микропроцессорные средства в автоматизированном электроприводе', 'доц. Опейко О.Ф.', 'а.208 к.6', 'лек')
-        ]
-    };
-
-    const week2Data = {
-        'ПН': [
-            makeItem('12:00', '13:35', 'Элементы автоматизированного электропривода', 'ст.пр. Беляцкая А.П.', 'а.704 к.8', 'лек'),
-            makeItem('13:55', '15:30', 'Теория электропривода', 'ст.пр. Нитиевский С.А.', 'а.704 к.8', 'лек'),
-            makeItem('15:40', '17:15', 'Теория электропривода', 'ст.пр. Нитиевский С.А.', 'а.704 к.8', 'лек'),
-            makeItem('17:45', '19:20', 'Физическая культура', '', 'подвал 11б корпуса', 'физра')
-        ],
-        'ВТ': [
-            makeItem('12:00', '13:35', 'Микропроцессорные средства в автоматизированном электроприводе', 'доц. Опейко О.Ф.', 'а.701 к.8', 'лек'),
-            makeItem('13:55', '15:30', 'Экономика предприятия', 'ст.пр. Лапченко Д.А.', 'а.701 к.8', 'лек'),
-            {
-                time: '15:40', end: '17:15',
-                subgroups: [
-                    { subject: 'Системы управления электроприводами', prep: 'ст.пр. Миронович А.В.', room: 'а.166 к.11A', type: 'лаба', subgroup: '2-я подгруппа' }
-                ]
-            }
-        ],
-        'СР': [
-            {
-                time: '12:00', end: '13:35',
-                subgroups: [
-                    { subject: 'Моделирование систем электропривода', prep: 'ст.пр. Александровский С.В.', room: 'а.420 к.11A', type: 'лаба', subgroup: '1-я подгруппа' },
-                    { subject: 'Микропроцессорные средства в автоматизированном электроприводе', prep: 'доц. Опейко О.Ф.', room: 'а.421 к.11A', type: 'лаба', subgroup: '2-я подгруппа' }
-                ]
-            },
-            {
-                time: '13:55', end: '15:30',
-                subgroups: [
-                    { subject: 'Элементы автоматизированного электропривода', prep: 'ст.пр. Беляцкая А.П.', room: 'а.108 к.11A', type: 'лаба', subgroup: '2-я подгруппа' },
-                    { subject: 'Теория электропривода', prep: 'ст.пр. Нитиевский С.А.', room: 'а.16а к.11A', type: 'лаба', subgroup: '1-я подгруппа' }
-                ]
-            },
-            makeItem('15:40', '17:15', 'Микропроцессорные средства в автоматизированном электроприводе', 'доц. Опейко О.Ф.', 'а.421 к.11A', 'конс')
-        ],
-        'ЧТ': [
-            makeItem('13:55', '15:30', 'Организация и управление предприятием', 'ст.пр. Левковская А.В.', 'а.436 к.1', 'лек'),
-            makeItem('15:40', '17:15', 'Моделирование систем электропривода', 'ст.пр. Александровский С.В.', 'а.436 к.1', 'лек')
-        ],
-        'ПТ': [
-            makeItem('12:00', '13:35', 'Элементы автоматизированного электропривода', 'ст.пр. Беляцкая А.П.', 'а.508 к.11', 'конс'),
-            makeItem('13:55', '15:30', 'Теория электропривода', 'ст.пр. Нитиевский С.А.', 'а.166 к.11A', 'прак'),
-            makeItem('15:40', '17:15', 'Системы управления электроприводами', 'ст.пр. Миронович А.В.', 'а.436 к.1', 'лек')
-        ],
-        'СБ': []
-    };
-
-    const daysMap = { 'ПН': 'Пн', 'ВТ': 'Вт', 'СР': 'Ср', 'ЧТ': 'Чт', 'ПТ': 'Пт', 'СБ': 'Сб' };
-    const daysOrder = ['ПН', 'ВТ', 'СР', 'ЧТ', 'ПТ', 'СБ'];
+    // ============ ДАННЫЕ: ЭКЗАМЕНЫ ============
+    const examsData = [
+        {
+            subject: 'Элементы автоматизированного электропривода',
+            type: 'Консультация',
+            date: '2027-01-08',
+            time: '15:40',
+            room: 'ауд. 108 корп. 11А',
+            prep: 'ст. пр. Беляцкая А.П.'
+        },
+        {
+            subject: 'Элементы автоматизированного электропривода',
+            type: 'Экзамен',
+            date: '2027-01-09',
+            time: '09:00',
+            room: 'ауд. 108 корп. 11А',
+            prep: 'ст. пр. Беляцкая А.П.'
+        },
+        {
+            subject: 'Микропроцессорные средства в автоматизированном электроприводе',
+            type: 'Консультация',
+            date: '2027-01-14',
+            time: '15:40',
+            room: 'ауд. 108 корп. 11А',
+            prep: 'доц. Опейко О.Ф.'
+        },
+        {
+            subject: 'Микропроцессорные средства в автоматизированном электроприводе',
+            type: 'Экзамен',
+            date: '2027-01-15',
+            time: '09:00',
+            room: 'ауд. 108 корп. 11А',
+            prep: 'доц. Опейко О.Ф.'
+        },
+        {
+            subject: 'Теория электропривода',
+            type: 'Консультация',
+            date: '2027-01-18',
+            time: '15:40',
+            room: 'ауд. 108 корп. 11А',
+            prep: 'ст. пр. Нитиевский С.А.'
+        },
+        {
+            subject: 'Теория электропривода',
+            type: 'Экзамен',
+            date: '2027-01-19',
+            time: '09:00',
+            room: 'ауд. 108 корп. 11А',
+            prep: 'ст. пр. Нитиевский С.А.'
+        },
+        {
+            subject: 'Экономика предприятия',
+            type: 'Консультация',
+            date: '2027-01-23',
+            time: '13:55',
+            room: 'ауд. 685 корп. 2',
+            prep: 'ст. пр. Лапченко Д.А.'
+        },
+        {
+            subject: 'Экономика предприятия',
+            type: 'Экзамен',
+            date: '2027-01-25',
+            time: '09:00',
+            room: 'ауд. 802 корп. 2',
+            prep: 'ст. пр. Лапченко Д.А.'
+        }
+    ];
 
     const emojiMap = [
         { keys: ['электропривод', 'электро'], emoji: '⚡' },
@@ -1228,8 +1406,8 @@
 
     const effects = [
         { id: 'none', name: 'Без эффектов', desc: 'Чистый минимализм' },
-        { id: 'glow', name: 'Свечение', desc: 'Текущая пара подсвечивается' },
-        { id: 'pulse', name: 'Пульсация', desc: 'Текущая пара пульсирует' },
+        { id: 'glow', name: 'Свечение', desc: 'Активные элементы подсвечиваются' },
+        { id: 'pulse', name: 'Пульсация', desc: 'Активные элементы пульсируют' },
         { id: 'blur', name: 'Размытие', desc: 'Лёгкое размытие карточек' }
     ];
 
@@ -1240,8 +1418,24 @@
         { id: 'pop', name: 'Точка', desc: 'Мягкое появление и исчезновение' }
     ];
 
-    const APP_VERSION = '1.4';
+    const APP_VERSION = '1.5';
     const newsData = [
+        {
+            version: '1.5',
+            date: '28.12.26',
+            title: 'Подарок под замком',
+            changes: [
+                'Расписание пар временно скрыто — вместо него подарок под замком',
+                'Цепи из звеньев-колец сходятся к замку',
+                'Трактор-белорус убирает снег ковшом (включается в настройках)',
+                'Трактор ездит туда-обратно и разворачивается',
+                'По умолчанию трактор красный, цвет настраивается',
+                'Солнце подтапливает снег: не более ~15% за цикл дня и ночи',
+                'Анимация открывания подарка: крышка, замок, цепи, конфетти',
+                'Экзамены остались на отдельной вкладке',
+                'Таймер до конца семестра убран — семестр всё'
+            ]
+        },
         {
             version: '1.4',
             date: '09.12.26',
@@ -1311,101 +1505,13 @@
         }
     ];
 
-        // ============ ЭКЗАМЕНЫ ============
-    const examsData = [
-        {
-            subject: 'Элементы автоматизированного электропривода',
-            type: 'Консультация',
-            date: '2027-01-08',
-            time: '15:40',
-            room: 'ауд. 108 корп. 11А',
-            prep: 'ст. пр. Беляцкая А.П.'
-        },
-        {
-            subject: 'Элементы автоматизированного электропривода',
-            type: 'Экзамен',
-            date: '2027-01-09',
-            time: '09:00',
-            room: 'ауд. 108 корп. 11А',
-            prep: 'ст. пр. Беляцкая А.П.'
-        },
-        {
-            subject: 'Микропроцессорные средства в автоматизированном электроприводе',
-            type: 'Консультация',
-            date: '2027-01-14',
-            time: '15:40',
-            room: 'ауд. 108 корп. 11А',
-            prep: 'доц. Опейко О.Ф.'
-        },
-        {
-            subject: 'Микропроцессорные средства в автоматизированном электроприводе',
-            type: 'Экзамен',
-            date: '2027-01-15',
-            time: '09:00',
-            room: 'ауд. 108 корп. 11А',
-            prep: 'доц. Опейко О.Ф.'
-        },
-        {
-            subject: 'Теория электропривода',
-            type: 'Консультация',
-            date: '2027-01-18',
-            time: '15:40',
-            room: 'ауд. 108 корп. 11А',
-            prep: 'ст. пр. Нитиевский С.А.'
-        },
-        {
-            subject: 'Теория электропривода',
-            type: 'Экзамен',
-            date: '2027-01-19',
-            time: '09:00',
-            room: 'ауд. 108 корп. 11А',
-            prep: 'ст. пр. Нитиевский С.А.'
-        },
-        {
-            subject: 'Экономика предприятия',
-            type: 'Консультация',
-            date: '2027-01-23',
-            time: '13:55',
-            room: 'ауд. 685 корп. 2',
-            prep: 'ст. пр. Лапченко Д.А.'
-        },
-        {
-            subject: 'Экономика предприятия',
-            type: 'Экзамен',
-            date: '2027-01-25',
-            time: '09:00',
-            room: 'ауд. 802 корп. 2',
-            prep: 'ст. пр. Лапченко Д.А.'
-        }
-    ];
-
     // ============ СОСТОЯНИЕ ============
-    let currentWeek = 2;
-    let realWeek = 2;
-    let currentDay = 'ПТ';
-    let currentMode = 'classes'; // 'classes' | 'exams'
+    let currentMode = 'gift';
     let activeEffect = 'glow';
     let activeClickEffect = 'none';
     let bgAnimated = false;
 
     // ============ УТИЛИТЫ ============
-    function timeToMinutes(t) {
-        const [h, m] = t.split(':').map(Number);
-        return h * 60 + m;
-    }
-    function nowMinutes() {
-        const d = new Date();
-        return d.getHours() * 60 + d.getMinutes();
-    }
-    function getCountForDay(day) {
-        const w1 = week1Data[day] || [];
-        const w2 = week2Data[day] || [];
-        return (currentWeek === 1 ? w1 : (w2.length > 0 ? w2 : w1)).length;
-    }
-    function getTodayKey() {
-        const d = new Date().getDay();
-        return d === 0 ? null : daysOrder[d - 1];
-    }
     function lerp(a, b, t) { return a + (b - a) * t; }
     function hexToRgbArr(hex) {
         const h = hex.replace('#', '');
@@ -1424,26 +1530,24 @@
         return [lerp(A[0], B[0], t), lerp(A[1], B[1], t), lerp(A[2], B[2], t)];
     }
 
-    // ============ РЕЖИМ: ПАРЫ / ЭКЗАМЕНЫ ============
+    // ============ РЕЖИМ: ПОДАРОК / ЭКЗАМЕНЫ ============
     function setMode(mode) {
         currentMode = mode;
-        document.getElementById('btn-mode-classes').classList.toggle('active', mode === 'classes');
+        document.getElementById('btn-mode-gift').classList.toggle('active', mode === 'gift');
         document.getElementById('btn-mode-exams').classList.toggle('active', mode === 'exams');
 
-        const classesView = document.getElementById('classes-view');
+        const giftView = document.getElementById('gift-view');
         const examsView = document.getElementById('exams-view');
 
         if (mode === 'exams') {
-            classesView.style.display = 'none';
+            giftView.style.display = 'none';
             examsView.style.display = 'flex';
             renderExamsView();
         } else {
-            classesView.style.display = 'flex';
+            giftView.style.display = 'flex';
             examsView.style.display = 'none';
         }
     }
-
-    function openExams() { setMode('exams'); }
 
     function renderExamsView() {
         const container = document.getElementById('exams-view-content');
@@ -1613,9 +1717,10 @@
             else document.body.classList.add('rain-on');
         }
         if (typeof dayNightOn !== 'undefined' && dayNightOn) document.body.classList.add('daynight-on');
+        if (typeof tractorOn !== 'undefined' && tractorOn) document.body.classList.add('tractor-on');
     }
 
-    // ============ ЭФФЕКТЫ ПАРЫ ============
+    // ============ ЭФФЕКТЫ ============
     function applyEffect(effectId) {
         activeEffect = effectId;
         document.body.classList.remove('effect-glow', 'effect-pulse', 'effect-blur');
@@ -1643,7 +1748,6 @@
         `).join('');
     }
 
-    // ============ ЭФФЕКТЫ КЛИКА ============
     function applyClickEffect(effectId) {
         activeClickEffect = effectId;
         localStorage.setItem('scheduleClickEffect', effectId);
@@ -1804,12 +1908,21 @@
         ctx.clearRect(0, 0, canvas.width, canvas.height);
     }
 
-    // ============ ФОН: ОСАДКИ ============
+    // ============ ФОН: ОСАДКИ (+ СУГРОБЫ, ТРАКТОР, СОЛНЦЕ) ============
     let precipOn = false;
     let precipType = 'rain';
     let rainIntensity = 1.0;
     let rainAnimId = null;
     let rainArray = [];
+
+    const SNOW_COL_W = 12;
+    let snowPiles = [];
+    let snowCols = 0;
+
+    function initSnowPiles(width) {
+        snowCols = Math.max(1, Math.ceil(width / SNOW_COL_W));
+        snowPiles = new Array(snowCols).fill(0);
+    }
 
     function togglePrecip(enabled) {
         precipOn = enabled;
@@ -1868,6 +1981,12 @@
         canvas.width = window.innerWidth;
         canvas.height = window.innerHeight;
         rainArray = [];
+        if (isSnow) {
+            initSnowPiles(canvas.width);
+        } else {
+            snowPiles = [];
+            snowCols = 0;
+        }
         const baseCount = Math.floor(window.innerWidth / (isSnow ? 12 : 10));
         const count = Math.max(40, Math.floor(baseCount * rainIntensity));
         for (let i = 0; i < count; i++) {
@@ -1888,10 +2007,34 @@
         const isSnow = precipType === 'snow';
         const canvas = document.getElementById(isSnow ? 'snow-canvas' : 'rain-canvas');
         const ctx = canvas.getContext('2d');
-        function tick() {
+        let lastMelt = performance.now();
+
+        function tick(now) {
+            now = now || performance.now();
             ctx.clearRect(0, 0, canvas.width, canvas.height);
             const color = isSnow ? '#ffffff'
                 : (getComputedStyle(document.body).getPropertyValue('--text-muted').trim() || '#888');
+
+            if (isSnow && snowPiles.length && dayNightOn) {
+                const dt = (now - lastMelt) / 1000;
+                if (dt > 0) {
+                    const dayFactor = Math.max(0, Math.sin(dayNightPhase * 2 * Math.PI));
+                    if (dayFactor > 0.02) {
+                        const maxLossPerCycle = 0.15;
+                        const rate = maxLossPerCycle / dayNightDuration;
+                        const loss = rate * dayFactor * dt;
+                        for (let i = 0; i < snowPiles.length; i++) {
+                            if (snowPiles[i] > 0) {
+                                snowPiles[i] = Math.max(0, snowPiles[i] * (1 - loss));
+                            }
+                        }
+                    }
+                    lastMelt = now;
+                }
+            } else {
+                lastMelt = now;
+            }
+
             rainArray.forEach(r => {
                 ctx.beginPath();
                 ctx.globalAlpha = r.alpha;
@@ -1908,7 +2051,16 @@
                 }
                 r.y += r.speed * rainIntensity;
                 r.x += r.drift * rainIntensity;
+
                 if (r.y > canvas.height + 20) {
+                    if (isSnow && snowPiles.length) {
+                        let col = Math.floor(r.x / SNOW_COL_W);
+                        if (col < 0) col = 0;
+                        if (col >= snowCols) col = snowCols - 1;
+                        snowPiles[col] += 1.6;
+                        if (col > 0) snowPiles[col - 1] += 0.5;
+                        if (col < snowCols - 1) snowPiles[col + 1] += 0.5;
+                    }
                     r.y = -20 - Math.random() * 40;
                     r.x = Math.random() * canvas.width;
                 }
@@ -1916,9 +2068,75 @@
                 if (r.x > canvas.width + 10) r.x = -10;
             });
             ctx.globalAlpha = 1;
+
+            if (isSnow && snowPiles.length && tractorOn) {
+                updateTractor(now, canvas);
+            }
+
+            if (isSnow && snowPiles.length) {
+                drawSnowPiles(ctx, canvas);
+            }
+
             rainAnimId = requestAnimationFrame(tick);
         }
-        tick();
+        rainAnimId = requestAnimationFrame(tick);
+    }
+
+    function drawSnowPiles(ctx, canvas) {
+        const baseY = canvas.height;
+        const heights = new Array(snowCols);
+        for (let i = 0; i < snowCols; i++) {
+            const a = snowPiles[i - 1] ?? snowPiles[i];
+            const b = snowPiles[i];
+            const c = snowPiles[i + 1] ?? snowPiles[i];
+            heights[i] = (a + b * 2 + c) / 4;
+        }
+
+        ctx.save();
+        ctx.beginPath();
+        ctx.moveTo(0, baseY);
+        for (let i = 0; i < snowCols; i++) {
+            const x = i * SNOW_COL_W + SNOW_COL_W / 2;
+            const y = baseY - heights[i];
+            if (i === 0) {
+                ctx.lineTo(x, y);
+            } else {
+                const prevX = (i - 1) * SNOW_COL_W + SNOW_COL_W / 2;
+                const prevY = baseY - heights[i - 1];
+                const midX = (prevX + x) / 2;
+                const midY = (prevY + y) / 2;
+                ctx.quadraticCurveTo(prevX, prevY, midX, midY);
+            }
+        }
+        const lastX = (snowCols - 1) * SNOW_COL_W + SNOW_COL_W / 2;
+        const lastY = baseY - heights[snowCols - 1];
+        ctx.lineTo(lastX, lastY);
+        ctx.lineTo(canvas.width, baseY);
+        ctx.closePath();
+
+        const grad = ctx.createLinearGradient(0, 0, 0, baseY);
+        grad.addColorStop(0, 'rgba(255,255,255,0.95)');
+        grad.addColorStop(1, 'rgba(220,235,255,0.8)');
+        ctx.fillStyle = grad;
+        ctx.fill();
+
+        ctx.beginPath();
+        for (let i = 0; i < snowCols; i++) {
+            const x = i * SNOW_COL_W + SNOW_COL_W / 2;
+            const y = baseY - heights[i];
+            if (i === 0) ctx.moveTo(x, y);
+            else {
+                const prevX = (i - 1) * SNOW_COL_W + SNOW_COL_W / 2;
+                const prevY = baseY - heights[i - 1];
+                const midX = (prevX + x) / 2;
+                const midY = (prevY + y) / 2;
+                ctx.quadraticCurveTo(prevX, prevY, midX, midY);
+            }
+        }
+        ctx.strokeStyle = 'rgba(255,255,255,0.98)';
+        ctx.lineWidth = 1.5;
+        ctx.stroke();
+        ctx.restore();
     }
 
     function stopPrecip() {
@@ -1930,6 +2148,92 @@
             const c = document.getElementById(id);
             if (c) c.getContext('2d').clearRect(0, 0, c.width, c.height);
         });
+        snowPiles = [];
+        snowCols = 0;
+    }
+
+    // ============ ТРАКТОР ============
+    let tractorOn = false;
+    let tractorColor = '#d32f2f';
+    let tractorX = 0;
+    let tractorDir = 1;       // 1 = вправо, -1 = влево
+    let tractorLastTs = 0;
+
+    function toggleTractor(enabled) {
+        tractorOn = enabled;
+        document.body.classList.toggle('tractor-on', enabled);
+        const colorRow = document.getElementById('tractor-color-row');
+        if (colorRow) colorRow.style.display = enabled ? 'flex' : 'none';
+        localStorage.setItem('scheduleTractorOn', enabled ? '1' : '0');
+        if (enabled) {
+            tractorX = 0;
+            tractorDir = 1;
+            tractorLastTs = performance.now();
+            // по умолчанию красный, если цвет не выбран
+            if (!localStorage.getItem('scheduleTractorColor')) {
+                tractorColor = '#d32f2f';
+                localStorage.setItem('scheduleTractorColor', tractorColor);
+            }
+            applyTractorColor();
+        }
+    }
+
+    function setTractorColor(color) {
+        tractorColor = color;
+        document.documentElement.style.setProperty('--tractor-color', color);
+        localStorage.setItem('scheduleTractorColor', color);
+    }
+
+    function applyTractorColor() {
+        document.documentElement.style.setProperty('--tractor-color', tractorColor);
+        const input = document.getElementById('tractor-color-input');
+        if (input) input.value = tractorColor;
+    }
+
+    function updateTractor(now, canvas) {
+        const el = document.getElementById('tractor');
+        if (!el) return;
+        if (!tractorLastTs) tractorLastTs = now;
+        const dt = Math.min(0.05, (now - tractorLastTs) / 1000);
+        tractorLastTs = now;
+
+        const speed = 120;
+        const tractorW = 150;
+        tractorX += speed * tractorDir * dt;
+
+        // Разворот у краёв: выезжает оттуда, куда заехал (туда-обратно)
+        if (tractorX > canvas.width - tractorW) {
+            tractorX = canvas.width - tractorW;
+            tractorDir = -1;
+        }
+        if (tractorX < 0) {
+            tractorX = 0;
+            tractorDir = 1;
+        }
+
+        // Отражаем SVG по направлению
+        const svg = el.querySelector('svg');
+        if (svg) svg.style.transform = tractorDir === 1 ? 'scaleX(-1)' : 'scaleX(1)';
+
+        el.style.transform = `translateX(${tractorX}px)`;
+
+        // Ковш спереди по ходу движения
+        if (snowPiles.length) {
+            let bucketStart, bucketEnd;
+            if (tractorDir === 1) {
+                bucketStart = Math.floor((tractorX + tractorW - 80) / SNOW_COL_W);
+                bucketEnd = Math.floor((tractorX + tractorW - 10) / SNOW_COL_W);
+            } else {
+                bucketStart = Math.floor((tractorX + 10) / SNOW_COL_W);
+                bucketEnd = Math.floor((tractorX + 80) / SNOW_COL_W);
+            }
+            for (let c = bucketStart; c <= bucketEnd; c++) {
+                if (c < 0 || c >= snowCols) continue;
+                if (snowPiles[c] > 0) {
+                    snowPiles[c] = Math.max(0, snowPiles[c] - 4.5);
+                }
+            }
+        }
     }
 
     // ============ ФОН: ДЕНЬ/НОЧЬ ============
@@ -2053,6 +2357,10 @@
         document.getElementById('daynight-speed').value = dayNightDuration;
         document.getElementById('daynight-speed-value').textContent = dayNightDuration + ' с';
         document.getElementById('daynight-speed-row').style.display = dayNightOn ? 'flex' : 'none';
+        const tractorToggle = document.getElementById('tractor-toggle');
+        if (tractorToggle) tractorToggle.checked = tractorOn;
+        const tractorColorRow = document.getElementById('tractor-color-row');
+        if (tractorColorRow) tractorColorRow.style.display = tractorOn ? 'flex' : 'none';
         updatePrecipButtons();
         openModal('settingsModal');
     }
@@ -2066,7 +2374,8 @@
         ['scheduleTheme', 'scheduleCustomColors', 'scheduleEffect',
          'scheduleClickEffect', 'scheduleBgAnimated', 'scheduleStarsOn',
          'scheduleStarsSpeed', 'schedulePrecipOn', 'schedulePrecipType',
-         'scheduleRainSpeed', 'scheduleDayNightOn', 'scheduleDayNightSpeed'
+         'scheduleRainSpeed', 'scheduleDayNightOn', 'scheduleDayNightSpeed',
+         'scheduleTractorOn', 'scheduleTractorColor'
         ].forEach(k => localStorage.removeItem(k));
         location.reload();
     }
@@ -2084,14 +2393,10 @@
         if (event.target.id === id) closeModal(id);
     }
     function openDisclaimer() { openModal('disclaimerModal'); }
-    function openSearch() {
-        openModal('searchModal');
-        setTimeout(() => document.getElementById('search-input').focus(), 150);
-    }
 
     document.addEventListener('keydown', (e) => {
         if (e.key === 'Escape') {
-            ['disclaimerModal', 'searchModal', 'newsModal', 'calendarModal', 'settingsModal'].forEach(closeModal);
+            ['disclaimerModal', 'newsModal', 'settingsModal'].forEach(closeModal);
         }
     });
 
@@ -2128,29 +2433,6 @@
         else btn.classList.remove('has-badge');
     }
 
-    // ============ СЧЁТЧИК ДО КОНЦА СЕМЕСТРА ============
-    const SEMESTER_END_DATE = new Date(2026, 11, 27, 23, 59, 59);
-
-    function updateSemesterCountdown() {
-        const el = document.getElementById('semester-countdown');
-        if (!el) return;
-        const now = new Date();
-        let diff = SEMESTER_END_DATE - now;
-        if (diff <= 0) {
-            el.innerHTML = '🎉 <b>Учебный семестр завершён</b>';
-            el.style.color = 'var(--accent-green)';
-            return;
-        }
-        const days = Math.floor(diff / (1000 * 60 * 60 * 24));
-        diff -= days * 1000 * 60 * 60 * 24;
-        const hours = Math.floor(diff / (1000 * 60 * 60));
-        diff -= hours * 1000 * 60 * 60;
-        const mins = Math.floor(diff / (1000 * 60));
-        diff -= mins * 1000 * 60;
-        const secs = Math.floor(diff / 1000);
-        el.innerHTML = `⏳ До конца учебного семестра: <b>${days} д ${hours} ч ${mins} м ${secs} с</b>`;
-    }
-
     // ============ ПЛАШКА «СКОРО ЭКЗАМЕНЫ» ============
     function updateExamHint() {
         const el = document.getElementById('exam-hint');
@@ -2164,548 +2446,148 @@
         el.classList.toggle('visible', hasSoonExam);
     }
 
-    // ============ КАЛЕНДАРЬ ============
-    const SEMESTER_START = new Date(2026, 9, 5);
-    const SEMESTER_END   = new Date(2026, 11, 27);
-    const MONTH_NAMES = ['Январь','Февраль','Март','Апрель','Май','Июнь','Июль','Август','Сентябрь','Октябрь','Ноябрь','Декабрь'];
-
-    let calCurrentMonth = SEMESTER_START.getMonth();
-    let calCurrentYear = SEMESTER_START.getFullYear();
-    let calSelectedDate = null;
-
-    function getWeekForDate(date) {
-        const diffDays = Math.ceil(Math.abs(date - SEMESTER_START) / (1000 * 60 * 60 * 24));
-        const weeksPassed = Math.floor(diffDays / 7);
-        return (weeksPassed % 2 === 0) ? 2 : 1;
-    }
-    function getDayKeyForDate(date) {
-        const dow = date.getDay();
-        if (dow === 0) return null;
-        return daysOrder[dow - 1];
-    }
-    function isInSemester(date) {
-        const d = new Date(date.getFullYear(), date.getMonth(), date.getDate());
-        const s = new Date(SEMESTER_START.getFullYear(), SEMESTER_START.getMonth(), SEMESTER_START.getDate());
-        const e = new Date(SEMESTER_END.getFullYear(), SEMESTER_END.getMonth(), SEMESTER_END.getDate());
-        return d >= s && d <= e;
-    }
-    function hasClassesOnDate(date) {
-        const dayKey = getDayKeyForDate(date);
-        if (!dayKey) return false;
-        const week = getWeekForDate(date);
-        const data = week === 1
-            ? (week1Data[dayKey] || [])
-            : ((week2Data[dayKey] && week2Data[dayKey].length > 0) ? week2Data[dayKey] : (week1Data[dayKey] || []));
-        return data.length > 0;
-    }
-
-    function openCalendar() {
-        const today = new Date();
-        if (isInSemester(today)) {
-            calCurrentMonth = today.getMonth();
-            calCurrentYear = today.getFullYear();
-        } else {
-            calCurrentMonth = SEMESTER_START.getMonth();
-            calCurrentYear = SEMESTER_START.getFullYear();
-        }
-        calSelectedDate = null;
-        renderCalendar();
-        document.getElementById('cal-go-btn').style.display = 'none';
-        openModal('calendarModal');
-    }
-
-    function calShiftMonth(delta) {
-        let m = calCurrentMonth + delta, y = calCurrentYear;
-        if (m < 0) { m = 11; y--; }
-        if (m > 11) { m = 0; y++; }
-        calCurrentMonth = m; calCurrentYear = y;
-        renderCalendar();
-    }
-
-    function renderCalendar() {
-        document.getElementById('cal-month').textContent = `${MONTH_NAMES[calCurrentMonth]} ${calCurrentYear}`;
-        const grid = document.getElementById('cal-grid');
-        const firstOfMonth = new Date(calCurrentYear, calCurrentMonth, 1);
-        const lastOfMonth = new Date(calCurrentYear, calCurrentMonth + 1, 0);
-        document.getElementById('cal-prev').disabled =
-            lastOfMonth < new Date(SEMESTER_START.getFullYear(), SEMESTER_START.getMonth(), SEMESTER_START.getDate());
-        document.getElementById('cal-next').disabled =
-            firstOfMonth > new Date(SEMESTER_END.getFullYear(), SEMESTER_END.getMonth(), SEMESTER_END.getDate());
-        grid.innerHTML = '';
-
-        const jsDow = firstOfMonth.getDay();
-        const offset = (jsDow === 0 ? 6 : jsDow - 1);
-        for (let i = 0; i < offset; i++) {
-            const empty = document.createElement('div');
-            empty.className = 'calendar-day empty';
-            grid.appendChild(empty);
-        }
-
-        const daysInMonth = lastOfMonth.getDate();
-        const today = new Date();
-        const todayMid = new Date(today.getFullYear(), today.getMonth(), today.getDate());
-
-        for (let d = 1; d <= daysInMonth; d++) {
-            const date = new Date(calCurrentYear, calCurrentMonth, d);
-            const dow = date.getDay();
-            const isSunday = dow === 0;
-            const isSaturday = dow === 6;
-            const inSem = isInSemester(date);
-            const cell = document.createElement('button');
-            cell.className = 'calendar-day';
-            cell.textContent = d;
-            if (isSunday || isSaturday) cell.classList.add('weekend');
-            if (date.getTime() === todayMid.getTime()) cell.classList.add('today');
-            if (!inSem) {
-                cell.classList.add('disabled');
-                cell.disabled = true;
-            } else {
-                cell.addEventListener('click', () => selectCalendarDate(date));
-            }
-            if (inSem && hasClassesOnDate(date)) {
-                const dot = document.createElement('span');
-                dot.className = 'dot';
-                cell.appendChild(dot);
-            }
-            if (calSelectedDate && date.getTime() === calSelectedDate.getTime()) {
-                cell.classList.add('selected');
-            }
-            grid.appendChild(cell);
-        }
-    }
-
-    function selectCalendarDate(date) {
-        calSelectedDate = date;
-        renderCalendar();
-        const goBtn = document.getElementById('cal-go-btn');
-        const dayKey = getDayKeyForDate(date);
-        const week = getWeekForDate(date);
-        if (dayKey === null) {
-            goBtn.style.display = 'none';
-        } else {
-            goBtn.style.display = 'flex';
-            const dayName = daysMap[dayKey];
-            const dateStr = `${date.getDate()}.${String(date.getMonth() + 1).padStart(2, '0')}`;
-            goBtn.textContent = `Перейти к ${dayName} (${dateStr}) · ${week} нед. →`;
-        }
-    }
-
-    function goToSelectedDate() {
-        if (!calSelectedDate) return;
-        const dayKey = getDayKeyForDate(calSelectedDate);
-        if (!dayKey) return;
-        const week = getWeekForDate(calSelectedDate);
-        currentWeek = week;
-        currentDay = dayKey;
-        updateWeekButtons();
-        updateWeekCounter();
-        updateDaysActive();
-        updateDayCounts();
-        renderSchedule();
-        setMode('classes');
-        closeModal('calendarModal');
-    }
-
-    // ============ ПЛАШКА НЕДЕЛИ ============
-    function updateWeekCounter() {
-        const el = document.getElementById('week-counter');
-        const backBtn = document.getElementById('back-to-current');
-        if (currentWeek === realWeek) {
-            el.textContent = `Сейчас ${realWeek}-я неделя`;
-            el.classList.remove('warning');
-            backBtn.classList.remove('visible');
-        } else {
-            el.textContent = `Сейчас идёт ${realWeek}-я неделя`;
-            el.classList.add('warning');
-            backBtn.classList.add('visible');
-        }
-    }
-
-    function goToCurrentWeek() {
-        currentWeek = realWeek;
-        updateWeekButtons();
-        updateWeekCounter();
-        updateDayCounts();
-        renderSchedule();
-    }
-
-    function updateWeekButtons() {
-        document.getElementById('btn-week1').classList.toggle('active', currentWeek === 1);
-        document.getElementById('btn-week2').classList.toggle('active', currentWeek === 2);
-    }
-
-    // ============ НЕДЕЛЯ ============
-    function calculateWeekNumber() {
-        const startDate = new Date(2026, 9, 5);
-        const endDate = new Date(2026, 11, 27);
-        const today = new Date();
-        if (today < startDate) currentWeek = 2;
-        else if (today > endDate) {
-            const diffDays = Math.ceil(Math.abs(endDate - startDate) / (1000 * 60 * 60 * 24));
-            const weeksPassed = Math.floor(diffDays / 7);
-            currentWeek = (weeksPassed % 2 === 0) ? 2 : 1;
-        } else {
-            const diffDays = Math.ceil(Math.abs(today - startDate) / (1000 * 60 * 60 * 24));
-            const weeksPassed = Math.floor(diffDays / 7);
-            currentWeek = (weeksPassed % 2 === 0) ? 2 : 1;
-        }
-        realWeek = currentWeek;
-        updateWeekButtons();
-        updateWeekCounter();
-    }
-
-    function setWeek(week) {
-        currentWeek = week;
-        updateWeekButtons();
-        updateWeekCounter();
-        updateDayCounts();
-        renderSchedule();
-    }
-
-    function setCurrentDay() {
-        const today = new Date();
-        const dayIndex = today.getDay();
-        currentDay = dayIndex === 0 ? 'ПН' : daysOrder[dayIndex - 1];
-    }
-
-    // ============ ДНИ ============
-    function getCurrentData() {
-        const w1 = week1Data[currentDay] || [];
-        const w2 = week2Data[currentDay] || [];
-        return currentWeek === 1 ? w1 : (w2.length > 0 ? w2 : w1);
-    }
-
-    function initDays() {
-        const container = document.getElementById('days-container');
-        container.innerHTML = '';
-        daysOrder.forEach(day => {
-            const btn = document.createElement('button');
-            btn.className = 'day-btn';
-            btn.dataset.day = day;
-            btn.innerHTML = `${day}<span class="day-count" style="display:none;"></span>`;
-            btn.addEventListener('click', () => {
-                currentDay = day;
-                updateDaysActive();
-                renderSchedule();
-            });
-            container.appendChild(btn);
-        });
-        updateDaysActive();
-        updateDayCounts();
-    }
-
-    function updateDaysActive() {
-        document.querySelectorAll('.day-btn').forEach(btn => {
-            btn.classList.toggle('active', btn.dataset.day === currentDay);
-        });
-    }
-
-    function updateDayCounts() {
-        document.querySelectorAll('.day-btn').forEach(btn => {
-            const count = getCountForDay(btn.dataset.day);
-            const badge = btn.querySelector('.day-count');
-            if (count > 0) {
-                badge.textContent = count;
-                badge.style.display = 'flex';
-            } else {
-                badge.style.display = 'none';
-            }
-        });
-    }
-
-    // ============ РАСПИСАНИЕ ============
-    function renderSchedule() {
-        const container = document.getElementById('schedule-content');
-        const data = getCurrentData();
-        if (data.length === 0) {
-            const isWeekend = currentDay === 'СБ' || currentDay === 'ВС';
-            container.innerHTML = `<div class="empty-state">${isWeekend ? '🎉 Выходной!' : 'Пар нет, отдыхай'}</div>`;
-            return;
-        }
-        const now = nowMinutes();
-        const isRealWeek = currentWeek === realWeek;
-        const todayKey = getTodayKey();
-        const isRealDay = currentDay === todayKey;
-
-        let html = '';
-        data.forEach((item, idx) => {
-            const type = item.type || '';
-            const startMin = timeToMinutes(item.time);
-            const endMin = timeToMinutes(item.end);
-            const isCurrent = isRealWeek && isRealDay && now >= startMin && now < endMin;
-            const isPast = isRealWeek && isRealDay && now >= endMin;
-
-            let progress = 0;
-            if (isCurrent) progress = Math.round(((now - startMin) / (endMin - startMin)) * 100);
-            const currentLabel = isCurrent ? '<div class="current-label">сейчас</div>' : '';
-            let timeRemaining = '';
-            if (isCurrent) {
-                timeRemaining = `<div class="time-remaining">осталось ${endMin - now} мин</div>`;
-            } else if (isRealWeek && isRealDay && !isPast && startMin - now <= 60 && startMin - now > 0) {
-                timeRemaining = `<div class="time-remaining">через ${startMin - now} мин</div>`;
-            }
-            const progressBar = isCurrent
-                ? `<div class="progress-bar" style="--progress:${progress}%"></div>` : '';
-            const dataTypeAttr = type ? ` data-type="${type}"` : '';
-            const animDelay = `style="animation-delay:${idx * 0.04}s"`;
-            const currentClass = isCurrent ? ' current' : '';
-
-            let inner = '';
-            if (item.subgroups) {
-                let subgroupsHtml = '';
-                item.subgroups.forEach(sub => {
-                    const badge = sub.type === 'лаба' ? '<span class="badge badge-laba">лаба</span>' : '';
-                    const emoji = getEmoji(sub.subject);
-                    subgroupsHtml += `
-                        <div class="subgroup-block">
-                            <div class="subgroup-title">${sub.subgroup}</div>
-                            <div class="subgroup-subject"><span class="subject-emoji">${emoji}</span>${sub.subject} ${badge}</div>
-                            <div class="subgroup-details">👤 ${sub.prep}</div>
-                            <div class="subgroup-details">📍 ${sub.room}</div>
-                        </div>
-                    `;
-                });
-                inner = `
-                    ${currentLabel}
-                    <div class="time-col">
-                        <div class="time-start">${item.time}</div>
-                        <div class="time-end">${item.end}</div>
-                        ${timeRemaining}
-                    </div>
-                    <div class="info-col">
-                        <div class="subgroups-container">${subgroupsHtml}</div>
-                    </div>
-                    ${progressBar}
-                `;
-            } else {
-                let badgeHtml = '';
-                if (item.type === 'конс') badgeHtml = '<span class="badge badge-kons">конс</span>';
-                if (item.type === 'куратор') badgeHtml = '<span class="badge badge-kurator">куратор</span>';
-                if (item.type === 'лаба') badgeHtml = '<span class="badge badge-laba">лаба</span>';
-                if (item.type === 'лек') badgeHtml = '<span class="badge badge-lek">лек</span>';
-                if (item.type === 'прак') badgeHtml = '<span class="badge badge-prak">прак</span>';
-                const prepHtml = item.prep ? `<div class="subject-details">👤 ${item.prep}</div>` : '';
-                const roomHtml = item.room ? `<div class="subject-details">📍 ${item.room}</div>` : '';
-                const emoji = getEmoji(item.subject);
-                inner = `
-                    ${currentLabel}
-                    <div class="time-col">
-                        <div class="time-start">${item.time}</div>
-                        <div class="time-end">${item.end}</div>
-                        ${timeRemaining}
-                    </div>
-                    <div class="info-col">
-                        <div class="subject-name"><span class="subject-emoji">${emoji}</span>${item.subject} ${badgeHtml}</div>
-                        ${prepHtml}
-                        ${roomHtml}
-                    </div>
-                    ${progressBar}
-                `;
-            }
-            html += `<div class="schedule-item${currentClass}"${dataTypeAttr} ${animDelay}>${inner}</div>`;
-        });
-        container.innerHTML = html;
-    }
-
-    // ============ ПОИСК ============
-    const TYPE_ALIASES = [
-        { keys: ['лек', 'лекция', 'лекции', 'лекций'], type: 'лек', label: 'лекции' },
-        { keys: ['прак', 'практика', 'практики', 'практик', 'практическое'], type: 'прак', label: 'практики' },
-        { keys: ['лаба', 'лабы', 'лабораторная', 'лабораторные', 'лабораторка'], type: 'лаба', label: 'лабы' },
-        { keys: ['конс', 'конса', 'консультация', 'консультации'], type: 'конс', label: 'консультации' },
-        { keys: ['куратор', 'кураторский', 'кураторского'], type: 'куратор', label: 'кураторские часы' },
-        { keys: ['физра', 'физкультура', 'физ-ра', 'спорт'], type: 'физра', label: 'физкультура' }
-    ];
-
-    function detectTypeQuery(q) {
-        const lower = q.toLowerCase().trim();
-        if (!lower) return null;
-        for (const alias of TYPE_ALIASES) {
-            if (alias.keys.some(k => k === lower || k.startsWith(lower))) return alias;
-        }
-        return null;
-    }
-
-    function collectSubjectsByType(type) {
-        const result = {};
-        const add = (subj, prep, room, day, week, time, t) => {
-            const key = subj.toLowerCase().trim();
-            if (!result[key]) result[key] = { name: subj, emoji: getEmoji(subj), prep, room, occurrences: [] };
-            result[key].occurrences.push({ day, week, time, type: t });
-        };
-        [week1Data, week2Data].forEach((weekData, weekIdx) => {
-            Object.entries(weekData).forEach(([day, items]) => {
-                items.forEach(item => {
-                    if (item.subgroups) {
-                        item.subgroups.forEach(sub => {
-                            if (sub.type === type) add(sub.subject, sub.prep, sub.room, day, weekIdx + 1, `${item.time}–${item.end}`, sub.type);
-                        });
-                    } else if (item.type === type) {
-                        add(item.subject, item.prep, item.room, day, weekIdx + 1, `${item.time}–${item.end}`, item.type);
-                    }
-                });
-            });
-        });
-        return Object.values(result);
-    }
-
-    function collectSubjectsByPrep(query) {
-        const q = query.toLowerCase().trim();
-        const result = {};
-        const add = (subj, prep, room, day, week, time, type) => {
-            const key = subj.toLowerCase().trim();
-            if (!result[key]) result[key] = { name: subj, emoji: getEmoji(subj), prep, room, occurrences: [] };
-            result[key].occurrences.push({ day, week, time, type });
-        };
-        [week1Data, week2Data].forEach((weekData, weekIdx) => {
-            Object.entries(weekData).forEach(([day, items]) => {
-                items.forEach(item => {
-                    if (item.subgroups) {
-                        item.subgroups.forEach(sub => {
-                            if ((sub.prep || '').toLowerCase().includes(q)) add(sub.subject, sub.prep, sub.room, day, weekIdx + 1, `${item.time}–${item.end}`, sub.type);
-                        });
-                    } else if ((item.prep || '').toLowerCase().includes(q)) {
-                        add(item.subject, item.prep, item.room, day, weekIdx + 1, `${item.time}–${item.end}`, item.type);
-                    }
-                });
-            });
-        });
-        return Object.values(result);
-    }
-
-    function collectSubjectsByRoom(query) {
-        const q = query.toLowerCase().trim();
-        const result = {};
-        const add = (subj, prep, room, day, week, time, type) => {
-            const key = subj.toLowerCase().trim();
-            if (!result[key]) result[key] = { name: subj, emoji: getEmoji(subj), prep, room, occurrences: [] };
-            result[key].occurrences.push({ day, week, time, type });
-        };
-        [week1Data, week2Data].forEach((weekData, weekIdx) => {
-            Object.entries(weekData).forEach(([day, items]) => {
-                items.forEach(item => {
-                    if (item.subgroups) {
-                        item.subgroups.forEach(sub => {
-                            if ((sub.room || '').toLowerCase().includes(q)) add(sub.subject, sub.prep, sub.room, day, weekIdx + 1, `${item.time}–${item.end}`, sub.type);
-                        });
-                    } else if ((item.room || '').toLowerCase().includes(q)) {
-                        add(item.subject, item.prep, item.room, day, weekIdx + 1, `${item.time}–${item.end}`, item.type);
-                    }
-                });
-            });
-        });
-        return Object.values(result);
-    }
-
-    function collectSubjectsByQuery(query) {
-        const q = query.toLowerCase().trim();
-        const result = {};
-        const add = (subj, prep, room, day, week, time, type) => {
-            const key = subj.toLowerCase().trim();
-            if (!result[key]) result[key] = { name: subj, emoji: getEmoji(subj), prep, room, occurrences: [] };
-            result[key].occurrences.push({ day, week, time, type });
-        };
-        [week1Data, week2Data].forEach((weekData, weekIdx) => {
-            Object.entries(weekData).forEach(([day, items]) => {
-                items.forEach(item => {
-                    if (item.subgroups) {
-                        item.subgroups.forEach(sub => {
-                            if ((sub.subject || '').toLowerCase().includes(q)) add(sub.subject, sub.prep, sub.room, day, weekIdx + 1, `${item.time}–${item.end}`, sub.type);
-                        });
-                    } else if ((item.subject || '').toLowerCase().includes(q)) {
-                        add(item.subject, item.prep, item.room, day, weekIdx + 1, `${item.time}–${item.end}`, item.type);
-                    }
-                });
-            });
-        });
-        return Object.values(result);
-    }
-
-    function doSearch(query) {
-        const results = document.getElementById('search-results');
-        const q = query.trim();
-        if (!q) {
-            results.innerHTML = '<div class="search-hint">Введи название, тип, препода или кабинет</div>';
-            return;
-        }
-        const typeAlias = detectTypeQuery(q);
-        let found = [];
-        if (typeAlias) {
-            found = collectSubjectsByType(typeAlias.type);
-        } else {
-            const bySubject = collectSubjectsByQuery(q);
-            const byPrep = collectSubjectsByPrep(q);
-            const byRoom = collectSubjectsByRoom(q);
-            const seen = new Set();
-            [...bySubject, ...byPrep, ...byRoom].forEach(item => {
-                const key = item.name.toLowerCase();
-                if (!seen.has(key)) { seen.add(key); found.push(item); }
-            });
-        }
-        if (!found.length) {
-            results.innerHTML = `<div class="search-hint">Ничего не найдено по запросу «${q}»</div>`;
-            return;
-        }
-        results.innerHTML = found.map(item => {
-            const days = {};
-            item.occurrences.forEach(o => {
-                if (!days[o.day]) days[o.day] = new Set();
-                days[o.day].add(o.week);
-            });
-            const dayStr = Object.entries(days).map(([d, weeks]) =>
-                `<b>${daysMap[d]}</b> (${[...weeks].map(w => w + ' нед.').join(', ')})`
-            ).join(' · ');
-            return `
-                <div class="search-result">
-                    <div class="search-result-title"><span class="subject-emoji">${item.emoji}</span>${item.name}</div>
-                    <div class="search-result-days">${dayStr}</div>
-                    <div class="search-result-meta">👤 ${item.prep || '—'} · 📍 ${item.room || '—'}</div>
-                </div>
-            `;
-        }).join('');
-    }
-
-    function quickSearch(q) {
-        const input = document.getElementById('search-input');
-        input.value = q;
-        doSearch(q);
-    }
-
     // ============ ПОДЕЛИТЬСЯ ============
-    function shareDay() {
-        if (currentMode === 'exams') {
-            let text = 'Расписание экзаменов:\n\n';
-            examsData.forEach(ex => {
-                const d = new Date(ex.date + 'T' + (ex.time || '00:00'));
-                text += `${d.toLocaleDateString('ru-RU')} ${ex.time || ''} — ${ex.subject} (${ex.room})\n`;
-            });
-            if (navigator.share) navigator.share({ title: 'Экзамены', text }).catch(() => {});
-            else if (navigator.clipboard) navigator.clipboard.writeText(text).then(() => alert('Скопировано')).catch(() => alert(text));
-            else alert(text);
+    function sharePage() {
+        const text = 'BNTU Support — подарок и экзамены';
+        if (navigator.share) {
+            navigator.share({ title: 'BNTU Support', text, url: location.href }).catch(() => {});
+        } else if (navigator.clipboard) {
+            navigator.clipboard.writeText(location.href).then(() => {
+                alert('Ссылка скопирована');
+            }).catch(() => {});
+        }
+    }
+
+    // ============ ЗАМОК: ТАЙМЕР, ЦЕПИ, ОТКРЫВАНИЕ ============
+    function getGiftDeadline() {
+        return new Date('2026-12-31T23:50:00+03:00');
+    }
+
+    const GIFT_TEXT = 'Хочу поздравить всех с наступающим праздником. Этот год выдался непростым, но очень насыщенным: было много событий, зачётов и поводов для радости. Пусть в новом году будет меньше нервов и больше поводов для улыбки, а всё задуманное обязательно сбудется. Ну и, по традиции: здоровья, удачи, чтобы всё стояло и были деньги. С праздником!';
+
+    let giftOpenedOnce = false;
+    let giftOpeningTimer = null;
+
+    function spawnConfetti() {
+        const layer = document.getElementById('gift-confetti');
+        if (!layer) return;
+        layer.innerHTML = '';
+        const colors = ['#f5c518', '#0d5c3f', '#4fc3f7', '#ce93d8', '#ff9800', '#81c784', '#ffffff'];
+        const count = 46;
+        for (let i = 0; i < count; i++) {
+            const piece = document.createElement('div');
+            piece.className = 'confetti-piece';
+            const angle = Math.random() * Math.PI * 2;
+            const dist = 90 + Math.random() * 190;
+            const dx = Math.cos(angle) * dist;
+            const dy = Math.sin(angle) * dist - 40;
+            piece.style.setProperty('--dx', dx.toFixed(1) + 'px');
+            piece.style.setProperty('--dy', dy.toFixed(1) + 'px');
+            piece.style.setProperty('--rot', (Math.random() * 720 - 360).toFixed(0) + 'deg');
+            piece.style.background = colors[Math.floor(Math.random() * colors.length)];
+            piece.style.animationDelay = (Math.random() * 0.12).toFixed(2) + 's';
+            piece.style.width = (5 + Math.random() * 6).toFixed(1) + 'px';
+            piece.style.height = (8 + Math.random() * 10).toFixed(1) + 'px';
+            layer.appendChild(piece);
+        }
+        setTimeout(() => { layer.innerHTML = ''; }, 1500);
+    }
+
+    function startGiftOpening() {
+        const wrap = document.getElementById('gift-wrap');
+        if (!wrap) return;
+        if (giftOpenedOnce) return;
+        giftOpenedOnce = true;
+
+        wrap.classList.remove('gift-unlocked');
+        wrap.classList.add('gift-opening');
+        spawnConfetti();
+
+        clearTimeout(giftOpeningTimer);
+        giftOpeningTimer = setTimeout(() => {
+            wrap.classList.remove('gift-opening');
+            wrap.classList.add('gift-unlocked');
+            const textEl = document.getElementById('gift-opened-text');
+            if (textEl && !textEl.textContent) textEl.textContent = GIFT_TEXT;
+        }, 1050);
+    }
+
+    function updateGiftTimer() {
+        const wrap = document.getElementById('gift-wrap');
+        if (!wrap) return;
+
+        const now = new Date();
+        const deadline = getGiftDeadline();
+        const diff = deadline - now;
+
+        if (diff <= 0) {
+            startGiftOpening();
             return;
         }
-        const data = getCurrentData();
-        if (!data.length) { alert('В этот день пар нет'); return; }
-        let text = `Расписание на ${daysMap[currentDay]} (${currentWeek} неделя):\n\n`;
-        data.forEach(item => {
-            if (item.subgroups) {
-                text += `${item.time}-${item.end}:\n`;
-                item.subgroups.forEach(sub => {
-                    text += `  ${sub.subgroup}: ${sub.subject} (${sub.room})\n`;
-                });
-            } else {
-                text += `${item.time}-${item.end}: ${item.subject}`;
-                if (item.room) text += ` (${item.room})`;
-                text += '\n';
-            }
+
+        wrap.classList.remove('gift-unlocked', 'gift-opening');
+        giftOpenedOnce = false;
+
+        const days = Math.floor(diff / (1000 * 60 * 60 * 24));
+        let rest = diff - days * 1000 * 60 * 60 * 24;
+        const hours = Math.floor(rest / (1000 * 60 * 60));
+        rest -= hours * 1000 * 60 * 60;
+        const mins = Math.floor(rest / (1000 * 60));
+        rest -= mins * 1000 * 60;
+        const secs = Math.floor(rest / 1000);
+
+        document.getElementById('td-days').textContent = String(days).padStart(2, '0');
+        document.getElementById('td-hours').textContent = String(hours).padStart(2, '0');
+        document.getElementById('td-mins').textContent = String(mins).padStart(2, '0');
+        document.getElementById('td-secs').textContent = String(secs).padStart(2, '0');
+    }
+
+    function layoutChains() {
+        const layer = document.getElementById('chains-layer');
+        const lock = document.getElementById('gift-lock');
+        if (!layer || !lock) return;
+        const wrap = document.getElementById('gift-wrap');
+        const box = document.getElementById('gift-box');
+        if (!wrap || !box) return;
+
+        const wrapRect = wrap.getBoundingClientRect();
+        const boxRect = box.getBoundingClientRect();
+        const cx = boxRect.left - wrapRect.left + boxRect.width / 2;
+        const cy = boxRect.top - wrapRect.top + boxRect.height / 2;
+
+        lock.style.left = cx + 'px';
+        lock.style.top = cy + 'px';
+
+        const w = wrap.clientWidth;
+        const h = wrap.clientHeight;
+        const dist = Math.max(w, h) * 0.85;
+
+        const chains = layer.querySelectorAll('.chain');
+        const angles = [35, 145, 215, 325];
+
+        chains.forEach((chain, i) => {
+            const angleDeg = angles[i] || 45;
+            chain.style.left = cx + 'px';
+            chain.style.top = cy + 'px';
+            chain.style.width = dist + 'px';
+            chain.style.transformOrigin = '0 50%';
+            chain.style.transform = `rotate(${angleDeg}deg) translate(0, -50%)`;
         });
-        if (navigator.share) navigator.share({ title: 'Расписание', text }).catch(() => {});
-        else if (navigator.clipboard) navigator.clipboard.writeText(text).then(() => alert('Скопировано в буфер обмена')).catch(() => alert(text));
-        else alert(text);
     }
 
     // ============ ИНИЦИАЛИЗАЦИЯ ============
     function init() {
+        loadTheme();
+
+        const savedEffect = localStorage.getItem('scheduleEffect');
+        if (savedEffect) activeEffect = savedEffect;
+        applyEffect(activeEffect);
+
+        const savedClick = localStorage.getItem('scheduleClickEffect');
+        if (savedClick) activeClickEffect = savedClick;
+        renderClickEffectsList();
+        initClickEffects();
+
         bgAnimated = localStorage.getItem('scheduleBgAnimated') === '1';
         starsOn = localStorage.getItem('scheduleStarsOn') === '1';
         starsSpeed = parseFloat(localStorage.getItem('scheduleStarsSpeed') || '1');
@@ -2714,12 +2596,12 @@
         rainIntensity = parseFloat(localStorage.getItem('scheduleRainSpeed') || '1');
         dayNightOn = localStorage.getItem('scheduleDayNightOn') === '1';
         dayNightDuration = parseInt(localStorage.getItem('scheduleDayNightSpeed') || '60', 10);
-        activeClickEffect = localStorage.getItem('scheduleClickEffect') || 'none';
+        tractorOn = localStorage.getItem('scheduleTractorOn') === '1';
+        // дефолтный цвет — красный, если не выбран
+        tractorColor = localStorage.getItem('scheduleTractorColor') || '#d32f2f';
 
-        loadTheme();
-
-        const savedEffect = localStorage.getItem('scheduleEffect');
-        applyEffect(savedEffect || 'glow');
+        applyTractorColor();
+        if (tractorOn) document.body.classList.add('tractor-on');
 
         if (bgAnimated) document.body.classList.add('bg-animated');
         if (starsOn) {
@@ -2738,47 +2620,34 @@
             startDayNight();
         }
 
-        calculateWeekNumber();
-        setCurrentDay();
-        initDays();
-        renderSchedule();
         updateNewsBadge();
         updateExamHint();
-        initClickEffects();
+        setMode('gift');
 
-        updateSemesterCountdown();
-        setInterval(updateSemesterCountdown, 1000);
+        updateGiftTimer();
+        setInterval(updateGiftTimer, 1000);
 
-        const swipeContainer = document.getElementById('swipe-container');
-        let swipeStartX = 0;
-        swipeContainer.addEventListener('touchstart', e => {
-            swipeStartX = e.touches[0].clientX;
-        }, { passive: true });
-        swipeContainer.addEventListener('touchend', e => {
-            const dx = e.changedTouches[0].clientX - swipeStartX;
-            if (Math.abs(dx) < 50) return;
-            const idx = daysOrder.indexOf(currentDay);
-            if (dx < 0 && idx < daysOrder.length - 1) {
-                currentDay = daysOrder[idx + 1];
-            } else if (dx > 0 && idx > 0) {
-                currentDay = daysOrder[idx - 1];
-            } else return;
-            updateDaysActive();
-            renderSchedule();
-        }, { passive: true });
-
-        window.addEventListener('resize', () => {
-            const starsCanvas = document.getElementById('stars-canvas');
-            if (starsOn) {
-                starsCanvas.width = window.innerWidth;
-                starsCanvas.height = window.innerHeight;
-            }
-            if (precipOn) initPrecip();
-            if (dayNightOn) updateCelestialBodies(dayNightPhase);
+        requestAnimationFrame(() => {
+            layoutChains();
         });
+        window.addEventListener('resize', () => {
+            layoutChains();
+            if (precipOn && precipType === 'snow') {
+                stopPrecip();
+                initPrecip();
+                startPrecip();
+            }
+        });
+
+        const giftBtn = document.getElementById('btn-mode-gift');
+        if (giftBtn) {
+            giftBtn.addEventListener('click', () => {
+                requestAnimationFrame(() => layoutChains());
+            });
+        }
     }
 
-    document.addEventListener('DOMContentLoaded', init);
+    window.addEventListener('DOMContentLoaded', init);
 </script>
 </body>
 </html>
