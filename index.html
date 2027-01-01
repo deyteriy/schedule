@@ -6,11 +6,11 @@
     <meta name="theme-color" content="#121212">
     <meta name="apple-mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-    <title>BNTU Support - Подарок</title>
+    <title>BNTU Support - Экзамены</title>
 
     <script>
         const manifest = {
-            name: "BNTU Support - Подарок",
+            name: "BNTU Support - Экзамены",
             short_name: "BNTU",
             start_url: ".",
             display: "standalone",
@@ -317,27 +317,7 @@
             box-shadow: 0 0 12px rgba(245, 197, 24, 0.5);
         }
 
-        .toggle-group {
-            display: flex; background-color: var(--bg-card);
-            border-radius: 20px; padding: 4px;
-            border: 1px solid var(--border-color);
-        }
-        .toggle-btn {
-            flex: 1; background: none; border: none;
-            color: var(--text-muted);
-            padding: 10px; border-radius: 16px;
-            font-size: 13px; font-weight: 600;
-            cursor: pointer; transition: all 0.3s ease;
-            font-family: var(--font-family);
-        }
-        .toggle-btn.active { background-color: var(--accent-green); color: var(--text-main); }
-
-        #mode-toggle { margin-bottom: -4px; }
-        #mode-toggle .toggle-btn.active {
-            background: linear-gradient(135deg, var(--accent-green), var(--grad-3));
-        }
-
-        #gift-view, #exams-view {
+        #exams-view {
             display: flex; flex-direction: column; gap: 16px;
         }
 
@@ -671,349 +651,6 @@
             animation: pulseBadge 2s ease-in-out infinite;
         }
 
-        /* ================== ЗАМОК / ПОДАРОК ================== */
-        .gift-wrap {
-            position: relative;
-            min-height: 420px;
-            border-radius: 24px;
-            overflow: hidden;
-            display: flex;
-            flex-direction: column;
-            align-items: center;
-            justify-content: center;
-            padding: 28px 18px;
-            background:
-                radial-gradient(120% 90% at 50% 0%, rgba(13, 92, 63, 0.35) 0%, transparent 60%),
-                var(--bg-card);
-            border: 1px solid var(--border-color);
-            backdrop-filter: blur(var(--effect-blur));
-        }
-
-        .gift-box {
-            position: relative;
-            width: min(240px, 70vw);
-            height: min(240px, 70vw);
-            border-radius: 22px;
-            background: linear-gradient(145deg, var(--grad-3), var(--grad-1));
-            box-shadow: 0 18px 40px rgba(0,0,0,0.45), inset 0 2px 0 rgba(255,255,255,0.12);
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            animation: giftFloat 4s ease-in-out infinite;
-            z-index: 2;
-        }
-        @keyframes giftFloat {
-            0%, 100% { transform: translateY(0) rotate(-1.2deg); }
-            50% { transform: translateY(-10px) rotate(1.2deg); }
-        }
-
-        .gift-box::before,
-        .gift-box::after {
-            content: '';
-            position: absolute;
-            background: linear-gradient(90deg, var(--accent-yellow), #ffe27a, var(--accent-yellow));
-            box-shadow: 0 0 18px rgba(245, 197, 24, 0.35);
-        }
-        .gift-box::before {
-            left: 50%; top: 0; bottom: 0;
-            width: 16%;
-            transform: translateX(-50%);
-        }
-        .gift-box::after {
-            top: 50%; left: 0; right: 0;
-            height: 16%;
-            transform: translateY(-50%);
-        }
-
-        .gift-lid {
-            position: absolute;
-            left: -4%;
-            right: -4%;
-            top: -10%;
-            height: 22%;
-            border-radius: 16px 16px 8px 8px;
-            background: linear-gradient(145deg, var(--grad-1), var(--grad-3));
-            border: 1px solid rgba(255,255,255,0.12);
-            box-shadow: 0 8px 18px rgba(0,0,0,0.35), inset 0 2px 0 rgba(255,255,255,0.15);
-            z-index: 4;
-            transform-origin: 50% 100%;
-        }
-        .gift-lid::before {
-            content: '';
-            position: absolute;
-            left: 50%; top: 0; bottom: 0;
-            width: 16%;
-            transform: translateX(-50%);
-            background: linear-gradient(90deg, var(--accent-yellow), #ffe27a, var(--accent-yellow));
-        }
-
-        .gift-bow {
-            position: relative;
-            z-index: 5;
-            font-size: 46px;
-            filter: drop-shadow(0 4px 8px rgba(0,0,0,0.45));
-            animation: bowPulse 2.4s ease-in-out infinite;
-            margin-top: 6px;
-        }
-        @keyframes bowPulse {
-            0%, 100% { transform: scale(1); }
-            50% { transform: scale(1.08); }
-        }
-
-        .chains-layer {
-            position: absolute;
-            inset: 0;
-            pointer-events: none;
-            z-index: 9;
-            overflow: hidden;
-        }
-        .chain {
-            position: absolute;
-            top: 50%;
-            left: 50%;
-            height: 20px;
-            transform-origin: 0 50%;
-            opacity: 0.98;
-            background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='28' height='20' viewBox='0 0 28 20'%3E%3Cg fill='none' stroke='%23cbd5e1' stroke-width='3.5'%3E%3Cellipse cx='8' cy='10' rx='7' ry='4.5'/%3E%3Cellipse cx='22' cy='10' rx='4.5' ry='7'/%3E%3C/g%3E%3Cg fill='none' stroke='%236b7280' stroke-width='1.4'%3E%3Cellipse cx='8' cy='10' rx='7' ry='4.5'/%3E%3Cellipse cx='22' cy='10' rx='4.5' ry='7'/%3E%3C/g%3E%3C/svg%3E");
-            background-repeat: repeat-x;
-            background-size: 28px 20px;
-            filter: drop-shadow(0 2px 3px rgba(0,0,0,0.6));
-        }
-
-        .gift-lock {
-            position: absolute;
-            z-index: 10;
-            width: 74px;
-            height: 86px;
-            display: flex;
-            flex-direction: column;
-            align-items: center;
-            filter: drop-shadow(0 6px 12px rgba(0,0,0,0.6));
-            pointer-events: none;
-            left: 0; top: 0;
-            transform: translate(-50%, -50%);
-        }
-        .lock-shackle {
-            width: 44px;
-            height: 40px;
-            border: 8px solid #cbd5e1;
-            border-bottom: none;
-            border-radius: 24px 24px 0 0;
-            background: transparent;
-        }
-        .lock-body {
-            width: 64px;
-            height: 50px;
-            border-radius: 10px;
-            background: linear-gradient(160deg, #f5c518, #b8860b);
-            border: 2px solid #8a6d0b;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            font-size: 24px;
-            box-shadow: inset 0 2px 0 rgba(255,255,255,0.35);
-        }
-
-        .timer-block {
-            position: relative;
-            z-index: 7;
-            margin-top: 26px;
-            text-align: center;
-            display: flex;
-            flex-direction: column;
-            gap: 8px;
-            width: 100%;
-        }
-        .timer-caption {
-            font-size: 12px;
-            letter-spacing: 1.5px;
-            text-transform: uppercase;
-            color: var(--text-muted);
-            font-weight: 700;
-        }
-        .timer-digits {
-            display: flex;
-            justify-content: center;
-            gap: 8px;
-            flex-wrap: wrap;
-        }
-        .timer-cell {
-            min-width: 56px;
-            padding: 8px 6px;
-            border-radius: 14px;
-            background: rgba(0,0,0,0.35);
-            border: 1px solid var(--border-color);
-            display: flex;
-            flex-direction: column;
-            align-items: center;
-            gap: 2px;
-        }
-        .timer-cell b {
-            font-size: 22px;
-            font-weight: 800;
-            color: var(--accent-yellow);
-            line-height: 1;
-            font-variant-numeric: tabular-nums;
-        }
-        .timer-cell span {
-            font-size: 9px;
-            text-transform: uppercase;
-            letter-spacing: 0.5px;
-            color: var(--text-muted);
-            font-weight: 600;
-        }
-        .gift-locked-note {
-            font-size: 11px;
-            color: var(--text-muted);
-            text-align: center;
-            z-index: 7;
-            margin-top: 6px;
-        }
-
-        .gift-opened {
-            display: none;
-            flex-direction: column;
-            gap: 14px;
-            align-items: center;
-            text-align: center;
-            padding: 8px 4px;
-            animation: fadeInUp 0.6s ease both;
-        }
-        .gift-opened .opened-emoji { font-size: 52px; filter: drop-shadow(0 6px 14px rgba(245,197,24,0.4)); }
-        .gift-opened .opened-title {
-            font-size: 17px;
-            font-weight: 800;
-            color: var(--accent-yellow);
-            line-height: 1.3;
-        }
-        .gift-opened .opened-text {
-            font-size: 13.5px;
-            line-height: 1.65;
-            color: var(--text-main);
-            max-width: 340px;
-            background: rgba(255,255,255,0.04);
-            border: 1px solid var(--border-color);
-            border-radius: 16px;
-            padding: 16px 16px;
-        }
-        .gift-opened .opened-sign {
-            font-size: 12px;
-            color: var(--text-muted);
-        }
-
-        .gift-unlocked .gift-box,
-        .gift-unlocked .chains-layer,
-        .gift-unlocked .gift-lock,
-        .gift-unlocked .timer-block,
-        .gift-unlocked .gift-locked-note {
-            display: none;
-        }
-        .gift-unlocked .gift-opened { display: flex; }
-
-        /* ===== АНИМАЦИЯ ОТКРЫВАНИЯ ===== */
-        .gift-opening .gift-lid {
-            animation: lidFly 0.85s cubic-bezier(.2,.8,.25,1) forwards;
-        }
-        @keyframes lidFly {
-            0%   { transform: translateY(0) rotate(0deg); opacity: 1; }
-            35%  { transform: translateY(-46px) rotate(-10deg); opacity: 1; }
-            100% { transform: translateY(-140px) rotate(-38deg); opacity: 0; }
-        }
-
-        .gift-opening .gift-bow {
-            animation: bowFly 0.85s cubic-bezier(.2,.8,.25,1) forwards;
-        }
-        @keyframes bowFly {
-            0%   { transform: scale(1) translateY(0); opacity: 1; }
-            35%  { transform: scale(1.15) translateY(-30px); opacity: 1; }
-            100% { transform: scale(0.6) translateY(-120px) rotate(25deg); opacity: 0; }
-        }
-
-        .gift-opening .gift-box {
-            animation: boxPop 0.85s cubic-bezier(.2,.8,.25,1) forwards;
-        }
-        @keyframes boxPop {
-            0%   { transform: scale(1) rotate(0deg); filter: brightness(1); }
-            30%  { transform: scale(1.06) rotate(-2deg); filter: brightness(1.35); }
-            60%  { transform: scale(0.96) rotate(2deg); filter: brightness(1.6); }
-            100% { transform: scale(1.02) rotate(0deg); filter: brightness(1.1); opacity: 0; }
-        }
-
-        .gift-opening .gift-lock {
-            animation: lockDrop 0.9s cubic-bezier(.3,.7,.3,1) forwards;
-        }
-        @keyframes lockDrop {
-            0%   { transform: translate(-50%, -50%) rotate(0deg); opacity: 1; }
-            25%  { transform: translate(-50%, -58%) rotate(-14deg); opacity: 1; }
-            60%  { transform: translate(-50%, 40%) rotate(22deg); opacity: 1; }
-            100% { transform: translate(-50%, 120%) rotate(40deg); opacity: 0; }
-        }
-
-        .gift-opening .chain {
-            animation: chainSnap 0.7s cubic-bezier(.3,.7,.3,1) forwards;
-        }
-        @keyframes chainSnap {
-            0%   { opacity: 0.98; filter: brightness(1); }
-            25%  { opacity: 1; filter: brightness(1.8); }
-            100% { opacity: 0; filter: brightness(2); }
-        }
-
-        .gift-opening .timer-block {
-            animation: timerFade 0.45s ease forwards;
-        }
-        @keyframes timerFade {
-            0%   { opacity: 1; transform: scale(1); }
-            100% { opacity: 0; transform: scale(0.92); }
-        }
-
-        .gift-opening .gift-opened {
-            display: flex;
-            animation: openedReveal 0.7s 0.35s ease both;
-        }
-        @keyframes openedReveal {
-            0%   { opacity: 0; transform: translateY(14px) scale(0.96); }
-            100% { opacity: 1; transform: translateY(0) scale(1); }
-        }
-
-        .gift-opening .gift-wrap::after {
-            content: '';
-            position: absolute;
-            inset: 0;
-            border-radius: 24px;
-            background: radial-gradient(circle at 50% 45%, rgba(245,197,24,0.85) 0%, rgba(245,197,24,0.25) 35%, transparent 70%);
-            animation: openFlash 0.7s ease forwards;
-            pointer-events: none;
-            z-index: 11;
-        }
-        @keyframes openFlash {
-            0%   { opacity: 0; }
-            20%  { opacity: 0.9; }
-            100% { opacity: 0; }
-        }
-
-        .gift-confetti {
-            position: absolute;
-            inset: 0;
-            pointer-events: none;
-            z-index: 12;
-            overflow: hidden;
-        }
-        .confetti-piece {
-            position: absolute;
-            top: 50%;
-            left: 50%;
-            width: 8px;
-            height: 12px;
-            border-radius: 2px;
-            opacity: 0;
-            animation: confettiFly 1.1s cubic-bezier(.15,.7,.3,1) forwards;
-        }
-        @keyframes confettiFly {
-            0%   { opacity: 0; transform: translate(-50%, -50%) scale(0.4) rotate(0deg); }
-            15%  { opacity: 1; }
-            100% { opacity: 0; transform: translate(calc(-50% + var(--dx)), calc(-50% + var(--dy))) scale(1) rotate(var(--rot)); }
-        }
-
         .exam-warning {
             background:rgba(245,197,24,0.12);
             border:1px solid var(--accent-yellow);
@@ -1026,8 +663,6 @@
 
         @media (max-width: 500px) {
             body { padding-bottom: 84px; }
-            .timer-cell { min-width: 48px; }
-            .timer-cell b { font-size: 19px; }
         }
     </style>
 </head>
@@ -1046,21 +681,15 @@
 <div id="tractor-layer">
     <div id="tractor">
         <svg viewBox="0 0 150 90" xmlns="http://www.w3.org/2000/svg">
-            <!-- ковш -->
             <path d="M4 62 L22 54 L30 62 L30 76 L10 76 Z" class="tractor-metal"/>
             <rect x="22" y="60" width="18" height="6" class="tractor-dark"/>
-            <!-- корпус -->
             <rect x="38" y="42" width="70" height="26" rx="5" class="tractor-body"/>
-            <!-- кабина -->
             <rect x="74" y="18" width="34" height="28" rx="4" class="tractor-body"/>
             <rect x="79" y="23" width="24" height="18" rx="2" class="tractor-glass"/>
             <rect x="74" y="14" width="36" height="6" rx="3" class="tractor-dark"/>
-            <!-- выхлопная -->
             <rect x="62" y="26" width="6" height="18" rx="2" class="tractor-dark"/>
-            <!-- большие задние колёса -->
             <circle cx="112" cy="66" r="20" class="tractor-wheel"/>
             <circle cx="112" cy="66" r="9" class="tractor-hub"/>
-            <!-- малые передние -->
             <circle cx="48" cy="70" r="13" class="tractor-wheel"/>
             <circle cx="48" cy="70" r="6" class="tractor-hub"/>
         </svg>
@@ -1070,13 +699,12 @@
 <div class="app-container">
     <div class="header">
         <div class="header-left">
-            <div class="exam-hint" id="exam-hint" onclick="setMode('exams')">🎓 Скоро экзамены</div>
+            <div class="exam-hint" id="exam-hint">🎓 Скоро экзамены</div>
         </div>
         <div class="header-right">
             <div class="group-id">10705124</div>
             <div class="group-info">ФИТР · 3 курс</div>
             <div class="header-buttons">
-                <button class="icon-btn" onclick="setMode('exams')" title="Экзамены">🎓</button>
                 <button class="icon-btn" id="btn-news" onclick="openNews()" title="Что нового">📰</button>
                 <button class="icon-btn" onclick="sharePage()" title="Поделиться">📤</button>
                 <button class="icon-btn accent" onclick="openDisclaimer()" title="Отказ от ответственности">⚠</button>
@@ -1084,53 +712,7 @@
         </div>
     </div>
 
-    <div class="toggle-group" id="mode-toggle">
-        <button class="toggle-btn active" id="btn-mode-gift" onclick="setMode('gift')">🎁 Подарок</button>
-        <button class="toggle-btn" id="btn-mode-exams" onclick="setMode('exams')">🎓 Экзамены</button>
-    </div>
-
-    <div id="gift-view">
-        <div class="gift-wrap" id="gift-wrap">
-            <div class="chains-layer" id="chains-layer">
-                <div class="chain" data-angle="35"></div>
-                <div class="chain" data-angle="145"></div>
-                <div class="chain" data-angle="215"></div>
-                <div class="chain" data-angle="325"></div>
-            </div>
-
-            <div class="gift-box" id="gift-box">
-                <div class="gift-lid"></div>
-                <div class="gift-bow">🎀</div>
-            </div>
-
-            <div class="gift-lock" id="gift-lock">
-                <div class="lock-shackle"></div>
-                <div class="lock-body">🔒</div>
-            </div>
-
-            <div class="timer-block" id="timer-block">
-                <div class="timer-caption">До открытия подарка</div>
-                <div class="timer-digits" id="timer-digits">
-                    <div class="timer-cell"><b id="td-days">00</b><span>дней</span></div>
-                    <div class="timer-cell"><b id="td-hours">00</b><span>часов</span></div>
-                    <div class="timer-cell"><b id="td-mins">00</b><span>минут</span></div>
-                    <div class="timer-cell"><b id="td-secs">00</b><span>секунд</span></div>
-                </div>
-                <div class="gift-locked-note">Подарок откроется 31 декабря в 23:50 (МСК)</div>
-            </div>
-
-            <div class="gift-confetti" id="gift-confetti"></div>
-
-            <div class="gift-opened" id="gift-opened">
-                <div class="opened-emoji">🎄✨</div>
-                <div class="opened-title">С наступающим праздником!</div>
-                <div class="opened-text" id="gift-opened-text"></div>
-                <div class="opened-sign">— твой BNTU Support</div>
-            </div>
-        </div>
-    </div>
-
-    <div id="exams-view" style="display:none;">
+    <div id="exams-view">
         <div class="exam-warning">
             ⚠ Предварительное расписание — может измениться. Следите за обновлениями в деканате.
         </div>
@@ -1404,8 +986,18 @@
         { id: 'pop', name: 'Точка', desc: 'Мягкое появление и исчезновение' }
     ];
 
-    const APP_VERSION = '1.5';
+    const APP_VERSION = '1.6';
     const newsData = [
+        {
+            version: '1.6',
+            date: '01.01.27',
+            title: 'Только экзамены',
+            changes: [
+                'Удалён раздел «Подарок» и вся его логика',
+                'Осталось только расписание экзаменов',
+                'Обновлена версия приложения'
+            ]
+        },
         {
             version: '1.5',
             date: '28.12.26',
@@ -1428,7 +1020,7 @@
             title: 'Режим экзаменов, снег и счётчик семестра',
             changes: [
                 'Новый режим просмотра: «Пары» / «Экзамены» — переключение в один тап',
-                'Полное расписание экзаменов по всем предметам семестра (7 экзаменов + зачёт)',
+                'Полное расписание экзаменов по всем предметам семестра (4 экзаменов)',
                 'Плашка «Скоро экзамены» появляется за 3 дня до ближайшего экзамена',
                 'Счётчик до конца учебного семестра: дни, часы, минуты, секунды',
                 'Осадки: переключатель дождь/снег с настраиваемой интенсивностью',
@@ -1474,7 +1066,6 @@
                 'Поиск по предметам',
                 'Свайпы между днями',
                 'Индикатор текущей пары',
-                'PWA',
                 'Счётчик пар над днём'
             ]
         },
@@ -1492,7 +1083,6 @@
     ];
 
     // ============ СОСТОЯНИЕ ============
-    let currentMode = 'gift';
     let activeEffect = 'glow';
     let activeClickEffect = 'none';
     let bgAnimated = false;
@@ -1516,25 +1106,7 @@
         return [lerp(A[0], B[0], t), lerp(A[1], B[1], t), lerp(A[2], B[2], t)];
     }
 
-    // ============ РЕЖИМ: ПОДАРОК / ЭКЗАМЕНЫ ============
-    function setMode(mode) {
-        currentMode = mode;
-        document.getElementById('btn-mode-gift').classList.toggle('active', mode === 'gift');
-        document.getElementById('btn-mode-exams').classList.toggle('active', mode === 'exams');
-
-        const giftView = document.getElementById('gift-view');
-        const examsView = document.getElementById('exams-view');
-
-        if (mode === 'exams') {
-            giftView.style.display = 'none';
-            examsView.style.display = 'flex';
-            renderExamsView();
-        } else {
-            giftView.style.display = 'flex';
-            examsView.style.display = 'none';
-        }
-    }
-
+    // ============ РЕНДЕР ЭКЗАМЕНОВ ============
     function renderExamsView() {
         const container = document.getElementById('exams-view-content');
         if (!container) return;
@@ -2430,7 +2002,7 @@
 
     // ============ ПОДЕЛИТЬСЯ ============
     function sharePage() {
-        const text = 'BNTU Support — подарок и экзамены';
+        const text = 'BNTU Support — расписание экзаменов';
         if (navigator.share) {
             navigator.share({ title: 'BNTU Support', text, url: location.href }).catch(() => {});
         } else if (navigator.clipboard) {
@@ -2440,195 +2012,65 @@
         }
     }
 
-    // ============ ЗАМОК: ТАЙМЕР, ЦЕПИ, ОТКРЫВАНИЕ ============
-    function getGiftDeadline() {
-        return new Date('2026-12-31T23:50:00+03:00');
-    }
-
-    const GIFT_TEXT = 'Хочу поздравить всех с наступающим праздником. Этот год выдался непростым, но очень насыщенным: было много событий, зачётов и поводов для радости. Пусть в новом году будет меньше нервов и больше поводов для улыбки, а всё задуманное обязательно сбудется. Ну и, по традиции: здоровья, удачи, чтобы всё стояло и были деньги. С праздником!';
-
-    let giftOpenedOnce = false;
-    let giftOpeningTimer = null;
-
-    function spawnConfetti() {
-        const layer = document.getElementById('gift-confetti');
-        if (!layer) return;
-        layer.innerHTML = '';
-        const colors = ['#f5c518', '#0d5c3f', '#4fc3f7', '#ce93d8', '#ff9800', '#81c784', '#ffffff'];
-        const count = 46;
-        for (let i = 0; i < count; i++) {
-            const piece = document.createElement('div');
-            piece.className = 'confetti-piece';
-            const angle = Math.random() * Math.PI * 2;
-            const dist = 90 + Math.random() * 190;
-            const dx = Math.cos(angle) * dist;
-            const dy = Math.sin(angle) * dist - 40;
-            piece.style.setProperty('--dx', dx.toFixed(1) + 'px');
-            piece.style.setProperty('--dy', dy.toFixed(1) + 'px');
-            piece.style.setProperty('--rot', (Math.random() * 720 - 360).toFixed(0) + 'deg');
-            piece.style.background = colors[Math.floor(Math.random() * colors.length)];
-            piece.style.animationDelay = (Math.random() * 0.12).toFixed(2) + 's';
-            piece.style.width = (5 + Math.random() * 6).toFixed(1) + 'px';
-            piece.style.height = (8 + Math.random() * 10).toFixed(1) + 'px';
-            layer.appendChild(piece);
-        }
-        setTimeout(() => { layer.innerHTML = ''; }, 1500);
-    }
-
-    function startGiftOpening() {
-        const wrap = document.getElementById('gift-wrap');
-        if (!wrap) return;
-        if (giftOpenedOnce) return;
-        giftOpenedOnce = true;
-
-        wrap.classList.remove('gift-unlocked');
-        wrap.classList.add('gift-opening');
-        spawnConfetti();
-
-        clearTimeout(giftOpeningTimer);
-        giftOpeningTimer = setTimeout(() => {
-            wrap.classList.remove('gift-opening');
-            wrap.classList.add('gift-unlocked');
-            const textEl = document.getElementById('gift-opened-text');
-            if (textEl && !textEl.textContent) textEl.textContent = GIFT_TEXT;
-        }, 1050);
-    }
-
-    function updateGiftTimer() {
-        const wrap = document.getElementById('gift-wrap');
-        if (!wrap) return;
-
-        const now = new Date();
-        const deadline = getGiftDeadline();
-        const diff = deadline - now;
-
-        if (diff <= 0) {
-            startGiftOpening();
-            return;
-        }
-
-        wrap.classList.remove('gift-unlocked', 'gift-opening');
-        giftOpenedOnce = false;
-
-        const days = Math.floor(diff / (1000 * 60 * 60 * 24));
-        let rest = diff - days * 1000 * 60 * 60 * 24;
-        const hours = Math.floor(rest / (1000 * 60 * 60));
-        rest -= hours * 1000 * 60 * 60;
-        const mins = Math.floor(rest / (1000 * 60));
-        rest -= mins * 1000 * 60;
-        const secs = Math.floor(rest / 1000);
-
-        document.getElementById('td-days').textContent = String(days).padStart(2, '0');
-        document.getElementById('td-hours').textContent = String(hours).padStart(2, '0');
-        document.getElementById('td-mins').textContent = String(mins).padStart(2, '0');
-        document.getElementById('td-secs').textContent = String(secs).padStart(2, '0');
-    }
-
-    function layoutChains() {
-        const layer = document.getElementById('chains-layer');
-        const lock = document.getElementById('gift-lock');
-        if (!layer || !lock) return;
-        const wrap = document.getElementById('gift-wrap');
-        const box = document.getElementById('gift-box');
-        if (!wrap || !box) return;
-
-        const wrapRect = wrap.getBoundingClientRect();
-        const boxRect = box.getBoundingClientRect();
-        const cx = boxRect.left - wrapRect.left + boxRect.width / 2;
-        const cy = boxRect.top - wrapRect.top + boxRect.height / 2;
-
-        lock.style.left = cx + 'px';
-        lock.style.top = cy + 'px';
-
-        const w = wrap.clientWidth;
-        const h = wrap.clientHeight;
-        const dist = Math.max(w, h) * 0.85;
-
-        const chains = layer.querySelectorAll('.chain');
-        const angles = [35, 145, 215, 325];
-
-        chains.forEach((chain, i) => {
-            const angleDeg = angles[i] || 45;
-            chain.style.left = cx + 'px';
-            chain.style.top = cy + 'px';
-            chain.style.width = dist + 'px';
-            chain.style.transformOrigin = '0 50%';
-            chain.style.transform = `rotate(${angleDeg}deg) translate(0, -50%)`;
-        });
-    }
-
     // ============ ИНИЦИАЛИЗАЦИЯ ============
-    function init() {
+    (function init() {
         loadTheme();
-
-        const savedEffect = localStorage.getItem('scheduleEffect');
-        if (savedEffect) activeEffect = savedEffect;
-        applyEffect(activeEffect);
-
-        const savedClick = localStorage.getItem('scheduleClickEffect');
-        if (savedClick) activeClickEffect = savedClick;
-        renderClickEffectsList();
-        initClickEffects();
-
-        bgAnimated = localStorage.getItem('scheduleBgAnimated') === '1';
-        starsOn = localStorage.getItem('scheduleStarsOn') === '1';
-        starsSpeed = parseFloat(localStorage.getItem('scheduleStarsSpeed') || '1');
-        precipOn = localStorage.getItem('schedulePrecipOn') === '1';
-        precipType = localStorage.getItem('schedulePrecipType') || 'rain';
-        rainIntensity = parseFloat(localStorage.getItem('scheduleRainSpeed') || '1');
-        dayNightOn = localStorage.getItem('scheduleDayNightOn') === '1';
-        dayNightDuration = parseInt(localStorage.getItem('scheduleDayNightSpeed') || '60', 10);
-        tractorOn = localStorage.getItem('scheduleTractorOn') === '1';
-        tractorColor = localStorage.getItem('scheduleTractorColor') || '#d32f2f';
-
-        applyTractorColor();
-        if (tractorOn) document.body.classList.add('tractor-on');
-
-        if (bgAnimated) document.body.classList.add('bg-animated');
-        if (starsOn) {
-            document.body.classList.add('stars-on');
-            initStars();
-            startStars();
-        }
-        if (precipOn) {
-            document.body.classList.toggle('rain-on', precipType === 'rain');
-            document.body.classList.toggle('snow-on', precipType === 'snow');
-            initPrecip();
-            startPrecip();
-        }
-        if (dayNightOn) {
-            document.body.classList.add('daynight-on');
-            startDayNight();
-        }
-
-        updateNewsBadge();
+        renderExamsView();
         updateExamHint();
-        setMode('gift');
+        updateNewsBadge();
 
-        updateGiftTimer();
-        setInterval(updateGiftTimer, 1000);
+        const savedEffect = localStorage.getItem('scheduleEffect') || 'glow';
+        applyEffect(savedEffect);
+        const savedClickEffect = localStorage.getItem('scheduleClickEffect') || 'none';
+        activeClickEffect = savedClickEffect;
+        renderClickEffectsList();
 
-        requestAnimationFrame(() => {
-            layoutChains();
-        });
-        window.addEventListener('resize', () => {
-            layoutChains();
-            if (precipOn && precipType === 'snow') {
-                stopPrecip();
-                initPrecip();
-                startPrecip();
-            }
-        });
-
-        const giftBtn = document.getElementById('btn-mode-gift');
-        if (giftBtn) {
-            giftBtn.addEventListener('click', () => {
-                requestAnimationFrame(() => layoutChains());
-            });
+        if (localStorage.getItem('scheduleBgAnimated') === '1') {
+            bgAnimated = true;
+            document.body.classList.add('bg-animated');
+            document.getElementById('bg-animated-toggle').checked = true;
         }
-    }
 
-    window.addEventListener('DOMContentLoaded', init);
+        if (localStorage.getItem('scheduleStarsOn') === '1') {
+            toggleStars(true);
+            document.getElementById('stars-toggle').checked = true;
+            const speed = localStorage.getItem('scheduleStarsSpeed');
+            if (speed) {
+                starsSpeed = parseFloat(speed);
+                document.getElementById('stars-speed').value = speed;
+                document.getElementById('stars-speed-value').textContent = starsSpeed.toFixed(1) + 'x';
+            }
+        }
+
+        if (localStorage.getItem('schedulePrecipOn') === '1') {
+            const savedType = localStorage.getItem('schedulePrecipType') || 'rain';
+            precipType = savedType;
+            const savedSpeed = localStorage.getItem('scheduleRainSpeed');
+            if (savedSpeed) rainIntensity = parseFloat(savedSpeed);
+            togglePrecip(true);
+            document.getElementById('precip-toggle').checked = true;
+        }
+
+        if (localStorage.getItem('scheduleDayNightOn') === '1') {
+            const savedSpeed = localStorage.getItem('scheduleDayNightSpeed');
+            if (savedSpeed) dayNightDuration = parseInt(savedSpeed, 10);
+            toggleDayNight(true);
+            document.getElementById('daynight-toggle').checked = true;
+        }
+
+        if (localStorage.getItem('scheduleTractorOn') === '1') {
+            tractorOn = true;
+            const savedColor = localStorage.getItem('scheduleTractorColor');
+            if (savedColor) tractorColor = savedColor;
+            document.body.classList.add('tractor-on');
+            const tractorToggle = document.getElementById('tractor-toggle');
+            if (tractorToggle) tractorToggle.checked = true;
+            applyTractorColor();
+        }
+
+        initClickEffects();
+    })();
 </script>
+
 </body>
 </html>
